@@ -1,22 +1,42 @@
 (function () {
   "use strict";
   var KEY = "tte-version";
+  var shown = null;
+  var lastCheck = 0;
+
   function ver(v) { try { return localStorage.getItem(v); } catch (e) { return null; } }
 
-  fetch("VERSION.json?t=" + Date.now(), { cache: "no-store" })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (data) { if (data) maybeShow(data); })
-    .catch(function () {});
+  /* (updaterfix) перепроверка: при возврате на вкладку, после bfcache и по таймеру */
+  function check(force) {
+    var now = Date.now();
+    if (!force && now - lastCheck < 30000) return;
+    lastCheck = now;
+    fetch("VERSION.json?t=" + now, { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) { if (data) maybeShow(data); })
+      .catch(function () {});
+  }
+  check(true);
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") check();
+  });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) check(); });
+  setInterval(check, 5 * 60 * 1000);
 
   function maybeShow(data) {
     var cur = ver(KEY);
     if (cur === data.version) return;
+    if (shown && shown.dataset.version === data.version) return;
+    if (shown) shown.remove();
     build(data);
   }
 
   function build(data) {
     var b = document.createElement("div");
     b.id = "ttx-update";
+    b.dataset.version = data.version;
+    shown = b;
     var items = (data.changes || []).map(function (c) { return "<li>" + c + "</li>"; }).join("");
     b.innerHTML =
       '<div class="ttx-upd-top"><strong>Приехало обновление ' + data.version + '</strong>' +
@@ -43,6 +63,7 @@
         var l = b.querySelector(".ttx-upd-list");
         l.hidden = !l.hidden;
       } else {
+        if (shown === b) shown = null;
         b.parentNode.removeChild(b);
       }
     }
