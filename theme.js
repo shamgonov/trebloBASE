@@ -1,180 +1,202 @@
-/* Treblo Tag Explorer — тема «Янтарь» (theme.js)
-   Тёмная тема по умолчанию, запоминает выбор, красит режимы и зоны тегов. */
+/* ============================================================
+   Treblo Tag Explorer — тема «Янтарь»: логика
+   - тёмная тема по умолчанию, выбор запоминается
+   - кнопка ☀️/🌙 в правом верхнем углу
+   - индикатор режима (синий/красный) и подсветка чипов
+   Скрипт находит элементы по тексту, поэтому не зависит от классов.
+   ============================================================ */
 (function () {
-  "use strict";
-  var KEY = "ttx-theme";
-  var root = document.documentElement;
+  'use strict';
 
-  var saved = "dark";
-  try { saved = localStorage.getItem(KEY) === "light" ? "light" : "dark"; } catch (e) {}
-  root.setAttribute("data-theme", saved);
+  var KEY = 'treblo-theme';
+  var doc = document;
+  var root = doc.documentElement;
 
-  function norm(s) { return (s || "").replace(/\s+/g, " ").trim(); }
-  function hasClass(el, name) { return el.classList && el.classList.contains(name); }
+  /* ---------- тема ---------- */
+  var theme = null;
+  try { theme = localStorage.getItem(KEY); } catch (e) {}
+  if (theme !== 'light' && theme !== 'dark') theme = 'dark';
 
-  function onReady(fn) {
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
-    else fn();
+  function applyTheme() {
+    root.setAttribute('data-theme', theme);
+    try { root.style.colorScheme = theme; } catch (e) {}
   }
+  applyTheme();
 
-  /* ---------- кнопка темы ---------- */
-  function makeToggle() {
-    if (document.getElementById("ttxThemeBtn")) return;
-    var btn = document.createElement("button");
-    btn.id = "ttxThemeBtn";
-    btn.type = "button";
-    btn.title = "Сменить тему";
-    btn.setAttribute("aria-label", "Сменить тему");
-    btn.textContent = saved === "dark" ? "\u2600\uFE0F" : "\uD83C\uDF19";
-    btn.addEventListener("click", function () {
-      saved = saved === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", saved);
-      try { localStorage.setItem(KEY, saved); } catch (e) {}
-      btn.textContent = saved === "dark" ? "\u2600\uFE0F" : "\uD83C\uDF19";
-      requestAnimationFrame(fixContrast);
+  /* ---------- кнопка переключения ---------- */
+  var themeBtn = null;
+  function paintThemeBtn() {
+    if (!themeBtn) return;
+    themeBtn.textContent = (theme === 'dark') ? '\u2600\uFE0F' : '\uD83C\uDF19';
+    themeBtn.title = (theme === 'dark') ? 'Включить светлую тему' : 'Включить тёмную тему';
+  }
+  function ensureThemeBtn() {
+    if (themeBtn || !doc.body) return;
+    themeBtn = doc.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.className = 'tg-theme-btn';
+    themeBtn.id = 'tgThemeBtn';
+    themeBtn.setAttribute('aria-label', 'Переключить тему');
+    themeBtn.addEventListener('click', function () {
+      theme = (theme === 'dark') ? 'light' : 'dark';
+      try { localStorage.setItem(KEY, theme); } catch (e) {}
+      applyTheme();
+      paintThemeBtn();
+      scan();
     });
-    document.body.appendChild(btn);
+    doc.body.appendChild(themeBtn);
+    paintThemeBtn();
   }
 
-  /* ---------- полоска режима сверху ---------- */
-  function ensureStrip() {
-    if (document.getElementById("ttxModeStrip")) return;
-    var s = document.createElement("div");
-    s.id = "ttxModeStrip";
-    document.body.appendChild(s);
+  /* ---------- индикатор режима ---------- */
+  var modeBar = null;
+  function ensureModeBar() {
+    if (modeBar || !doc.body) return;
+    modeBar = doc.createElement('div');
+    modeBar.id = 'tgModeBar';
+    doc.body.appendChild(modeBar);
   }
 
-  /* ---------- активный режим: Добавление / Исключение ---------- */
-  function isActive(el) {
-    if (!el) return false;
-    if (el.getAttribute && el.getAttribute("aria-pressed") === "true") return true;
-    var c = (typeof el.className === "string" ? el.className : "") + " " + (el.getAttribute("class") || "");
-    return /\bactive\b|\bactive[-_]/i.test(c);
-  }
+  function norm(s) { return (s || '').replace(/\s+/g, ' ').trim(); }
 
-  function syncMode() {
-    var els = document.querySelectorAll("button, [role=tab], label, span, div");
-    var addEl = null, avEl = null;
-    for (var i = 0; i < els.length; i++) {
-      var t = norm(els[i].textContent);
-      if (t.length > 40) continue;
-      if (addEl === null && t.indexOf("Добавление") !== -1) addEl = els[i];
-      if (avEl === null && t.indexOf("Исключение") !== -1) avEl = els[i];
-    }
-    var mode = isActive(avEl) ? "avoid" : "add";
-    if (root.getAttribute("data-mode") !== mode) root.setAttribute("data-mode", mode);
-    if (!addEl) return;
-    if (!hasClass(addEl, "ttx-mode-btn")) {
-      addEl.classList.add("ttx-mode-btn", "ttx-side-add");
-      if (avEl) avEl.classList.add("ttx-mode-btn", "ttx-side-avoid");
-    }
-    addEl.classList.toggle("ttx-mode-on", mode === "add");
-    if (avEl) avEl.classList.toggle("ttx-mode-on", mode === "avoid");
-  }
-
-  /* ---------- зоны «Выбрано» и «Исключить» ---------- */
-  function markZone(prefix, zoneClass) {
-    var heads = document.querySelectorAll("h2,h3,h4,b,strong,label,span,p,div");
+  /* ---------- поиск панели по заголовку + маркеру ---------- */
+  var markedPanels = [];
+  function findPanel(word, marker) {
+    var heads = doc.querySelectorAll('h1,h2,h3,h4,h5,h6,strong,b,label,div,span');
+    var w = word.toLowerCase();
     for (var i = 0; i < heads.length; i++) {
-      var t = norm(heads[i].textContent);
-      if (t.length > 32 || t.indexOf(prefix) !== 0) continue;
-      var box = heads[i], guard = 0;
-      while (box && box !== document.body && guard++ < 8) {
-        if (box.querySelector && box.querySelector("button")) break;
-        box = box.parentElement;
-      }
-      if (box && box !== document.body) box.classList.add(zoneClass);
-    }
-  }
-
-  var CTRL_RE = /копир|в окно|очист|загруз|сохран|удал|экспорт|импорт|поделит|встав/i;
-
-  function markChips() {
-    var zones = document.querySelectorAll(".ttx-zone-add, .ttx-zone-avoid");
-    for (var i = 0; i < zones.length; i++) {
-      var els = zones[i].querySelectorAll("span, button, a, label, li");
-      for (var j = 0; j < els.length; j++) {
-        var el = els[j];
-        var t = norm(el.textContent);
-        if (el.tagName === "BUTTON" && CTRL_RE.test(t)) { el.classList.add("ttx-ctrl"); continue; }
-        if (t.length > 0 && t.length <= 40 && (t.indexOf("\u00D7") !== -1 || t.indexOf("\u2715") !== -1)) {
-          el.classList.add("ttx-chip");
+      var t = norm(heads[i].textContent).toLowerCase();
+      if (!t || t.length > 60) continue;
+      if (t.indexOf(w) === 0) {
+        var p = heads[i];
+        while (p && p !== doc.body) {
+          if ((p.textContent || '').indexOf(marker) > -1) return p;
+          p = p.parentElement;
         }
       }
     }
+    return null;
   }
 
-  /* ---------- цветные точки вкладок ---------- */
-  var TAB_COLORS = [
-    ["Жанры", "#4f8ef7"],
-    ["Вокал", "#4ade80"],
-    ["Продакшн", "#a78bfa"],
-    ["Инструмент", "#2dd4bf"],
-    ["Настроение", "#fb923c"],
-    ["Эпохи", "#f59e0b"],
-    ["Прочее", "#94a3b8"]
-  ];
+  var markedChips = [];
+  function clearChips() {
+    for (var i = 0; i < markedChips.length; i++) {
+      markedChips[i].classList.remove('tg-chip-add', 'tg-chip-avoid');
+    }
+    markedChips = [];
+  }
+  function markChips(panel, cls) {
+    if (!panel) return;
+    var cands = panel.querySelectorAll('button,span,[class*="chip"],[class*="tag"],[class*="pill"],[class*="badge"]');
+    for (var i = 0; i < cands.length; i++) {
+      var el = cands[i];
+      if (el.closest('[data-tg-panel]') !== panel) continue;
+      var t = norm(el.textContent);
+      if (!t || t.length > 40) continue;
+      if (/копир|в окно|очист|удалит|выбрано|исключ|нет тег/i.test(t)) continue;
+      el.classList.add(cls);
+      markedChips.push(el);
+    }
+  }
 
-  function syncTabs() {
-    var els = document.querySelectorAll("button, [role=tab], label");
-    for (var i = 0; i < els.length; i++) {
-      var t = norm(els[i].textContent);
-      if (!t || t.length > 24) continue;
-      if (hasClass(els[i], "ttx-tab")) continue;
-      for (var k = 0; k < TAB_COLORS.length; k++) {
-        if (t.indexOf(TAB_COLORS[k][0]) === 0) {
-          els[i].classList.add("ttx-tab");
-          els[i].style.setProperty("--ttx-dot", TAB_COLORS[k][1]);
-          break;
+  var markedBtns = [];
+  function clearMarks(list, cls) {
+    for (var i = 0; i < list.length; i++) list[i].classList.remove(cls);
+    return [];
+  }
+
+  /* ---------- основной проход ---------- */
+  function scan() {
+    if (!doc.body) return;
+    ensureThemeBtn();
+    ensureModeBar();
+
+    /* 1. режим: активен тот сегмент, в тексте которого есть «активен» */
+    var mode = 'add';
+    var segs = doc.querySelectorAll('button,[role="button"],label,span,div');
+    for (var i = 0; i < segs.length; i++) {
+      var t = norm(segs[i].textContent);
+      if (/активен/i.test(t)) {
+        mode = /исключ/i.test(t) ? 'avoid' : 'add';
+        break;
+      }
+    }
+    doc.body.setAttribute('data-tg-mode', mode);
+
+    /* 2. панели Выбрано / Исключить */
+    for (var j = 0; j < markedPanels.length; j++) markedPanels[j].removeAttribute('data-tg-panel');
+    markedPanels = [];
+    var addPanel = findPanel('выбрано', 'Копировать');
+    var avPanel = findPanel('исключ', 'Копировать');
+    if (addPanel) { addPanel.setAttribute('data-tg-panel', 'add'); markedPanels.push(addPanel); }
+    if (avPanel)  { avPanel.setAttribute('data-tg-panel', 'avoid'); markedPanels.push(avPanel); }
+
+    /* 3. чипы внутри панелей */
+    clearChips();
+    markChips(addPanel, 'tg-chip-add');
+    markChips(avPanel, 'tg-chip-avoid');
+
+    /* 4. кнопки: акценты и режимы */
+    markedBtns = clearMarks(markedBtns, 'tg-accent');
+    markedBtns = clearMarks(markedBtns, 'tg-primary');
+    markedBtns = clearMarks(markedBtns, 'tg-danger');
+    markedBtns = clearMarks(markedBtns, 'tg-mode-btn');
+    markedBtns = clearMarks(markedBtns, 'tg-mode-on-add');
+    markedBtns = clearMarks(markedBtns, 'tg-mode-on-avoid');
+
+    var btns = doc.querySelectorAll('button,[role="button"]');
+    for (var k = 0; k < btns.length; k++) {
+      var b = btns[k];
+      var bt = norm(b.textContent);
+      if (!bt || bt.length > 60) continue;
+      var low = bt.toLowerCase();
+      if (/^найти$/.test(low)) { b.classList.add('tg-accent'); markedBtns.push(b); continue; }
+      if (/добавлени|исключени/.test(low)) {
+        b.classList.add('tg-mode-btn');
+        markedBtns.push(b);
+        var isAdd = /добавлени/.test(low);
+        if ((mode === 'add' && isAdd) || (mode === 'avoid' && !isAdd) || /активен/i.test(bt)) {
+          b.classList.add(mode === 'avoid' && !isAdd ? 'tg-mode-on-avoid' : 'tg-mode-on-add');
         }
+        continue;
       }
+      if (/копировать/.test(low)) {
+        var owner = b.closest('[data-tg-panel="add"]');
+        if (owner) { b.classList.add('tg-primary'); markedBtns.push(b); }
+        owner = b.closest('[data-tg-panel="avoid"]');
+        if (owner) { b.classList.add('tg-danger'); markedBtns.push(b); }
+      }
+    }
+
+    /* 5. вкладки категорий: цветные точки */
+    var cats = ['Жанры', 'Вокал', 'Продакшн', 'Инструменты', 'Настроение', 'Эпохи', 'Прочее'];
+    var tabEls = doc.querySelectorAll('button,[role="tab"],[role="button"],span,div,label');
+    for (var m = 0; m < tabEls.length; m++) {
+      var te = tabEls[m];
+      var tt = norm(te.textContent);
+      if (!tt || tt.length > 20) continue;
+      if (cats.indexOf(tt) > -1) te.setAttribute('data-tg-cat', tt);
     }
   }
 
-  /* ---------- самовосстанавливающийся контраст ---------- */
-  function colorParts(rgbString) {
-    var parts = rgbString.replace(/[^0-9.]+/g, " ").trim().split(/\s+/).map(Number);
-    return parts;
+  /* ---------- перезапуск при изменениях DOM ---------- */
+  var timer = null;
+  function schedule() {
+    if (timer) return;
+    timer = setTimeout(function () { timer = null; scan(); }, 150);
   }
 
-  function fixContrast() {
-    if (root.getAttribute("data-theme") !== "dark") return;
-    var els = document.querySelectorAll("body *");
-    var limit = Math.min(els.length, 2500);
-    for (var i = 0; i < limit; i++) {
-      var el = els[i];
-      var tag = el.tagName;
-      if (tag === "SCRIPT" || tag === "STYLE" || tag === "LINK") continue;
-      var txt = el.textContent ? norm(el.textContent) : "";
-      if (!txt) continue;
-      var cs;
-      try { cs = getComputedStyle(el); } catch (e) { continue; }
-      var p = colorParts(cs.color);
-      if (p.length < 3) continue;
-      var lum = (0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]) / 255;
-      var gray = Math.abs(p[0] - p[2]) < 26 && Math.abs(p[0] - p[1]) < 26;
-      if (lum < 0.45) {
-        el.style.setProperty("color", gray ? "#a8a49c" : "inherit", "important");
-      }
+  function init() {
+    scan();
+    if (window.MutationObserver) {
+      var mo = new MutationObserver(schedule);
+      mo.observe(doc.body || root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     }
   }
 
-  function tick() {
-    ensureStrip();
-    syncMode();
-    markZone("Выбрано", "ttx-zone-add");
-    markZone("Исключить", "ttx-zone-avoid");
-    markChips();
-    syncTabs();
+  if (doc.readyState === 'loading') {
+    doc.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
   }
-
-  onReady(function () {
-    makeToggle();
-    tick();
-    fixContrast();
-    setInterval(function () {
-      tick();
-      if (Math.random() < 0.15) fixContrast();
-    }, 600);
-  });
 })();

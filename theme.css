@@ -1,176 +1,158 @@
 /* ============================================================
-   Treblo Tag Explorer — тема «Янтарь» (theme.css)
-   Подключается ПОСЛЕ style.css / modal.css / search.css.
-   Тёмная тема — по умолчанию; светлая = оригинальные стили.
+   Treblo Tag Explorer — тема «Янтарь» (тёмная/светлая)
+   Подключать ПОСЛЕ style.css: <link rel="stylesheet" href="theme.css">
+   Светлая тема = оригинальные стили без изменений.
    ============================================================ */
 
-:root {
-  --ttx-add: #3b82f6;
-  --ttx-avoid: #ef4444;
+:root{
+  --tg-amber:#f0a63a;
+  --tg-amber-text:#231a0c;
+  --tg-blue:#4f6ef7;
+  --tg-red:#e5484d;
+
+  --tg-chip-add-text:#2a3a8f;
+  --tg-chip-avoid-text:#8f1f23;
+
+  --tg-cat-zhanr:#5b8def;
+  --tg-cat-vokal:#3fae6a;
+  --tg-cat-prod:#a06bf5;
+  --tg-cat-instr:#2fb8a6;
+  --tg-cat-mood:#f07f3a;
+  --tg-cat-epoha:#e0b34a;
+  --tg-cat-prochee:#8a8fa0;
 }
 
-/* ---------- палитра тёмной темы ---------- */
-html:not([data-theme="light"]) {
-  --ttx-bg: #141519;
-  --ttx-surface: #1d2027;
-  --ttx-surface-2: #262a34;
-  --ttx-border: #373b46;
-  --ttx-text: #e9e6df;
-  --ttx-muted: #a8a49c;
-  --ttx-accent: #f59e0b;
-  background-color: var(--ttx-bg);
+html[data-theme="dark"]{
+  --tg-bg:#14151b;
+  --tg-panel:#1e212b;
+  --tg-panel2:#262a36;
+  --tg-line:#333849;
+  --tg-text:#eceae2;
+  --tg-muted:#9aa0b0;
+  --tg-input:#232734;
+
+  --tg-chip-add-bg:rgba(79,110,247,.25);
+  --tg-chip-avoid-bg:rgba(229,72,77,.22);
+  --tg-chip-add-text:#cdd6ff;
+  --tg-chip-avoid-text:#ffd2d4;
 }
 
-html:not([data-theme="light"]) body {
-  background-color: var(--ttx-bg) !important;
-  color: var(--ttx-text);
+/* ---------- фон и базовый текст (тёмная тема) ---------- */
+html[data-theme="dark"] body{
+  background:var(--tg-bg)!important;
+  color:var(--tg-text)!important;
 }
-
-/* ---------- снос фонов у контейнеров ---------- */
-html:not([data-theme="light"]) :is(header, footer, nav, main, section, aside,
-article, div, ul, ol, li, fieldset, form, table, tbody, thead, tr, td, th,
-figure, figcaption, h1, h2, h3, h4, h5, h6, p, span, label, small, strong, b, i, em) {
-  background-color: transparent;
-  background-image: none;
+html[data-theme="dark"] :where(h1,h2,h3,h4,h5,h6,p,span,li,label,small,strong,b,em,i,td,th,dt,dd,figcaption,blockquote){
+  color:var(--tg-text)!important;
 }
+html[data-theme="dark"] :where(small,.muted,[class*="hint"],[class*="note"],[class*="desc"],[class*="sub"],[class*="muted"]){
+  color:var(--tg-muted)!important;
+}
+html[data-theme="dark"] a{ color:var(--tg-amber)!important; }
 
-/* ---------- поверхности (шапка, карточки, панели, шторка) ---------- */
-html:not([data-theme="light"]) :is(header, section, aside, form, fieldset,
-[class*="card"], [class*="panel"], [class*="box"], [class*="surface"],
-[class*="modal"], [class*="overlay"], [class*="drawer"], [class*="sheet"],
-[class*="tray"], [class*="dropdown"], [class*="menu"], [class*="popup"],
-[class*="toast"], [class*="tooltip"], [class*="dialog"],
-[id*="tray"], [id*="drawer"], [id*="panel"], [id*="modal"], [id*="overlay"]) {
-  background-color: var(--ttx-surface) !important;
-  border-color: var(--ttx-border) !important;
-  box-shadow: none;
+/* ---------- контейнеры, карточки, шапка, панели, шторка ---------- */
+html[data-theme="dark"] :where(header,main,section,article,aside,nav,footer,fieldset,
+  [class*="card"],[class*="panel"],[class*="box"],[class*="wrap"],[class*="block"],
+  [class*="drawer"],[class*="modal"],[class*="header"],[class*="sidebar"],[class*="bar"]){
+  background-color:var(--tg-panel)!important;
+  border-color:var(--tg-line)!important;
+  color:var(--tg-text)!important;
 }
 
 /* ---------- поля ввода ---------- */
-html:not([data-theme="light"]) :is(input, select, textarea) {
-  background-color: var(--ttx-surface-2) !important;
-  color: var(--ttx-text) !important;
-  border-color: var(--ttx-border) !important;
+html[data-theme="dark"] :where(input,select,textarea){
+  background:var(--tg-input)!important;
+  color:var(--tg-text)!important;
+  border:1px solid var(--tg-line)!important;
+}
+html[data-theme="dark"] :where(input,select,textarea)::placeholder{
+  color:var(--tg-muted)!important; opacity:1;
 }
 
-html:not([data-theme="light"]) :is(input, select, textarea)::placeholder {
-  color: #7d7a74;
+/* ---------- кнопки: явный тёмный фон (видны всегда) ---------- */
+html[data-theme="dark"] :where(button,[role="button"],.btn){
+  background:var(--tg-panel2)!important;
+  color:var(--tg-text)!important;
+  border:1px solid var(--tg-line)!important;
 }
 
-/* ---------- кнопки: только рамки, родные цвета остаются ---------- */
-html:not([data-theme="light"]) button {
-  border-color: var(--ttx-border);
+/* акцентные кнопки — красятся скриптом по роли */
+.tg-accent{
+  background:var(--tg-amber)!important;
+  color:var(--tg-amber-text)!important;
+  border-color:var(--tg-amber)!important;
+  font-weight:700;
+}
+.tg-primary{
+  background:var(--tg-blue)!important;
+  color:#ffffff!important;
+  border-color:var(--tg-blue)!important;
+}
+.tg-danger{
+  background:var(--tg-red)!important;
+  color:#ffffff!important;
+  border-color:var(--tg-red)!important;
 }
 
-/* ---------- чипы выбранных тегов по зонам ---------- */
-html:not([data-theme="light"]) .ttx-zone-add .ttx-chip {
-  background-color: #1c2b47 !important;
-  color: #cdddfd !important;
-  border-color: #3b5b9e !important;
-  box-shadow: none !important;
+/* ---------- переключатель режимов: активный подсвечен ---------- */
+.tg-mode-btn{ transition:background .15s ease, color .15s ease, border-color .15s ease; }
+.tg-mode-btn.tg-mode-on-add{
+  background:var(--tg-blue)!important; color:#fff!important; border-color:var(--tg-blue)!important;
+}
+.tg-mode-btn.tg-mode-on-avoid{
+  background:var(--tg-red)!important; color:#fff!important; border-color:var(--tg-red)!important;
 }
 
-html:not([data-theme="light"]) .ttx-zone-avoid .ttx-chip {
-  background-color: #3a1e22 !important;
-  color: #ffd9d9 !important;
-  border-color: #a33b3b !important;
-  box-shadow: none !important;
+/* ---------- чипы выбранных/исключённых тегов ---------- */
+.tg-chip-add{
+  background:var(--tg-chip-add-bg,rgba(79,110,247,.15))!important;
+  color:var(--tg-chip-add-text)!important;
+  border:1px solid var(--tg-blue)!important;
+}
+.tg-chip-avoid{
+  background:var(--tg-chip-avoid-bg,rgba(229,72,77,.12))!important;
+  color:var(--tg-chip-avoid-text)!important;
+  border:1px solid var(--tg-red)!important;
 }
 
-/* ---------- подсветка выбранного тега в каталоге ---------- */
-html:not([data-theme="light"]) [data-mode="add"] :is(.selected, .active, .is-active, .tag-selected, .tag-active) {
-  background-color: #1c2b47 !important;
-  color: #cdddfd !important;
-  border-color: #3b5b9e !important;
+/* ---------- вкладки категорий: цветные точки ---------- */
+[data-tg-cat]::before{
+  content:""; display:inline-block; width:8px; height:8px; border-radius:50%;
+  margin-right:6px; vertical-align:middle;
+  background:var(--tg-cat-color,var(--tg-cat-prochee));
+}
+[data-tg-cat="Жанры"]{ --tg-cat-color:var(--tg-cat-zhanr); }
+[data-tg-cat="Вокал"]{ --tg-cat-color:var(--tg-cat-vokal); }
+[data-tg-cat="Продакшн"]{ --tg-cat-color:var(--tg-cat-prod); }
+[data-tg-cat="Инструменты"]{ --tg-cat-color:var(--tg-cat-instr); }
+[data-tg-cat="Настроение"]{ --tg-cat-color:var(--tg-cat-mood); }
+[data-tg-cat="Эпохи"]{ --tg-cat-color:var(--tg-cat-epoha); }
+[data-tg-cat="Прочее"]{ --tg-cat-color:var(--tg-cat-prochee); }
+
+/* ---------- полоска-индикатор режима сверху ---------- */
+#tgModeBar{
+  position:fixed; top:0; left:0; right:0; height:3px; z-index:2147483000;
+  background:var(--tg-blue); transition:background .2s ease; pointer-events:none;
+}
+body[data-tg-mode="avoid"] #tgModeBar{ background:var(--tg-red); }
+
+/* ---------- кнопка переключения темы ---------- */
+.tg-theme-btn{
+  position:fixed; top:12px; right:12px;
+  width:40px; height:40px; border-radius:50%;
+  font-size:18px; line-height:1; cursor:pointer;
+  z-index:2147483001;
+  box-shadow:0 2px 10px rgba(0,0,0,.25);
+  background:#ffffff; border:1px solid #d5d9e2; color:#333;
+}
+html[data-theme="dark"] .tg-theme-btn{
+  background:var(--tg-panel2)!important;
+  border:1px solid var(--tg-line)!important;
+  color:var(--tg-text)!important;
 }
 
-html:not([data-theme="light"]) [data-mode="avoid"] :is(.selected, .active, .is-active, .tag-selected, .tag-active) {
-  background-color: #3a1e22 !important;
-  color: #ffd9d9 !important;
-  border-color: #a33b3b !important;
-}
-
-/* ---------- переключатель режимов ---------- */
-.ttx-mode-on.ttx-side-add {
-  background-color: #3b82f6 !important;
-  color: #ffffff !important;
-  border-color: #3b82f6 !important;
-}
-
-.ttx-mode-on.ttx-side-avoid {
-  background-color: #ef4444 !important;
-  color: #ffffff !important;
-  border-color: #ef4444 !important;
-}
-
-/* ---------- индикатор режима сверху страницы ---------- */
-#ttxModeStrip {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  z-index: 2147483000;
-  background-color: var(--ttx-add);
-  transition: background-color 0.25s;
-  pointer-events: none;
-}
-
-html[data-mode="avoid"] #ttxModeStrip {
-  background-color: var(--ttx-avoid);
-}
-
-/* ---------- кнопка темы (видна в обеих темах) ---------- */
-#ttxThemeBtn {
-  position: fixed;
-  top: 12px;
-  right: 12px;
-  z-index: 2147483000;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid var(--ttx-border, #d7dbe2);
-  background-color: var(--ttx-surface-2, #ffffff);
-  color: var(--ttx-text, #1f232b);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-}
-
-/* ---------- цветные точки вкладок ---------- */
-.ttx-tab {
-  position: relative;
-}
-
-.ttx-tab::before {
-  content: "";
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--ttx-dot, #94a3b8);
-}
-
-/* ---------- тонкие скроллбары ---------- */
-html:not([data-theme="light"]) * {
-  scrollbar-color: #3a3e49 transparent;
-}
-
-html:not([data-theme="light"]) ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-html:not([data-theme="light"]) ::-webkit-scrollbar-thumb {
-  background-color: #3a3e49;
-  border-radius: 4px;
-}
-
-html:not([data-theme="light"]) ::-webkit-scrollbar-track {
-  background-color: transparent;
-}
+/* ---------- скроллбары ---------- */
+html[data-theme="dark"] *{ scrollbar-color:#3a3f50 #1a1c24; scrollbar-width:thin; }
+html[data-theme="dark"] ::-webkit-scrollbar{ width:8px; height:8px; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb{ background:#3a3f50; border-radius:4px; }
+html[data-theme="dark"] ::-webkit-scrollbar-track{ background:#1a1c24; }
