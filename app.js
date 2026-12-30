@@ -501,7 +501,7 @@ function pasteDialog(prefill, cb) {
   const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:9999;';
   const box = document.createElement('div');
-  box.style.cssText = 'background:#fff;border-radius:12px;padding:16px;width:540px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.25);';
+  box.classList.add('ttx-ai-modal');box.style.cssText = 'background:#fff;border-radius:12px;padding:16px;width:540px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.25);';
   const h = document.createElement('div');
   h.textContent = 'Вставь текст подборки (TREBLO-SHARE)';
   h.style.cssText = 'font-weight:700;margin-bottom:8px;';
@@ -556,7 +556,7 @@ function shareDialog() {
   const ov = document.createElement('div');
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:9999;';
   const box = document.createElement('div');
-  box.style.cssText = 'background:#fff;border-radius:12px;padding:16px;width:540px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.25);';
+  box.classList.add('ttx-ai-modal');box.style.cssText = 'background:#fff;border-radius:12px;padding:16px;width:540px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.25);';
   const h = document.createElement('div');
   h.textContent = 'Поделиться подборкой';
   h.style.cssText = 'font-weight:700;margin-bottom:10px;';

@@ -273,3 +273,13 @@ html[data-mode="avoid"] #ttxModeStrip { background: #ef4444; }
 [data-theme="dark"] #tsSearch::placeholder {
   color: #8a93a6 !important;
 }
+/* Инлайн-модалки app.js в тёмной теме (darkmodal) */
+[data-theme="dark"] .ttx-ai-modal {
+  background: #1b2130 !important;
+  color: #e8eaf0 !important;
+}
+[data-theme="dark"] .ttx-ai-modal textarea {
+  background: #232a3a !important;
+  color: #e8eaf0 !important;
+  border: 1px solid #3a4152 !important;
+}
