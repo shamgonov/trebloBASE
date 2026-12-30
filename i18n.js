@@ -93,7 +93,7 @@
 "Жанры":"Genres","Настроение":"Mood","\u2605 Избранные":"\u2605 Favorites"
 };
   var PHR = {
-"Описание пока не заполнено."="No description yet.",
+"Описание пока не заполнено.":"No description yet.",
 "Выбрано:":"Selected:","Исключить (avoid):":"Excluded (avoid):","Выбрано":"Selected","Исключить (avoid)":"Excluded (avoid)","Подборки:":"Presets:","— выбери подборку —":"— pick a preset —","Скопировано!":"Copied!","Выбранные теги":"Selected tags","Исключения (avoid)":"Excluded (avoid)","Свернуть":"Minimize","Продолжать предыдущую сессию":"Continue previous session","Светлая":"Light","Детали тега":"Tag details","Закрыть":"Close","Готово":"Done","Сбросить настройки":"Reset settings","Подборки":"Presets","Нет тегов":"No tags","Ничего не нашлось — попробуй другое слово.":"Nothing found — try another word.","Копировать исключения":"Copy excluded","Найденные теги":"Found tags","Копировать выбранные":"Copy selected","Пока нет сохранённых":"No saved presets yet","Вкладки (порядок и видимость)":"Tabs (order and visibility)","Копировать найденные":"Copy found","Тема":"Theme","Показывать":"Show","Найти":"Search","Список пуст.":"List is empty.","Настройки":"Settings","Тёмная":"Dark","Язык":"Language","Системная":"System"};
 
   var STATIC_EN = {
