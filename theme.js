@@ -74,7 +74,7 @@
     bar.classList.add("ttx-hint");
     var bubble = document.createElement("div");
     bubble.className = "ttx-hint-bubble";
-    bubble.textContent = "Выбери категорию ниже — раскроется каталог тегов";
+    bubble.textContent = "Выбери категорию выше — раскроется каталог тегов";
     /* пузырь живёт в потоке сразу ПОД полосой категорий:
        не перекрывает табы и не требует пересчёта координат */
     if (bar.parentNode) bar.parentNode.insertBefore(bubble, bar.nextSibling);
