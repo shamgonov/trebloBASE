@@ -194,7 +194,6 @@ function renderTiles(tree) {
 
 /* ---------- Общий рендер ---------- */
 function render() {
-  if (window.__trebloHideTip) window.__trebloHideTip();
   const tree = $('tagTree');
   tree.textContent = '';
   lastMatches = [];
@@ -329,6 +328,7 @@ function refreshPanel() {
   $('copyAvoidBtn').disabled = avoid.length === 0;
   $('avWinBtn').disabled = avoid.length === 0;
   $('clearAvBtn').disabled = avoid.length === 0;
+  if (window.TrebloTray) window.TrebloTray.update(selected.length, avoid.length);
   const last = selected[selected.length - 1];
   const item = all.find(function (x) { return x.o === last; });
   if (item) {
@@ -338,7 +338,6 @@ function refreshPanel() {
     $('tagDesc').textContent = 'Выберите тег, чтобы увидеть описание';
     $('tagNote').textContent = '';
   }
-  refreshActionBar();
 }
 
 /* ---------- Переключатель режима ---------- */
@@ -669,66 +668,102 @@ document.addEventListener('input', function (e) {
   if (e.target && e.target.id === 'tsSearch') applyFilter(e.target.value);
 });
 
-/* ---------- Нижняя панель действий (мобильная) ---------- */
-function refreshActionBar() {
-  const bar = $('actionBar');
-  if (!bar) return;
-  $('barSelCount').textContent = String(selected.length);
-  $('barAvCount').textContent = String(avoid.length);
-  bar.hidden = selected.length + avoid.length === 0;
-}
-if ($('barSel')) $('barSel').onclick = function () {
-  if (window.TrebloModal) window.TrebloModal.showSelected();
-  else alert('Модалка не загрузилась — Ctrl+F5.');
-};
-if ($('barAv')) $('barAv').onclick = function () {
-  if (window.TrebloModal) window.TrebloModal.showAvoid();
-  else alert('Модалка не загрузилась — Ctrl+F5.');
-};
-if ($('barCopy')) $('barCopy').onclick = function () { copyToClipboard(buildShare(), this); };
-
 /* ---------- Мобильное меню подборок ---------- */
 (function () {
-  const wrap = document.querySelector('.presets-wrap');
-  const tg = document.getElementById('presetsToggle');
-  if (!wrap || !tg) return;
-  const caret = tg.querySelector('.presets-caret');
-  const closeMenu = function () {
-    wrap.classList.remove('open');
-    if (caret) caret.textContent = '▾';
-  };
-  tg.addEventListener('click', function () {
-    const open = wrap.classList.toggle('open');
-    if (caret) caret.textContent = open ? '▴' : '▾';
+  const mq = window.matchMedia('(max-width: 900px)');
+  const bar = document.querySelector('.presets-bar');
+  if (!bar || document.getElementById('presetsMenuBtn')) return;
+  const btn = document.createElement('button');
+  btn.id = 'presetsMenuBtn';
+  btn.type = 'button';
+  btn.className = 'btn small ghost presets-menu-btn';
+  btn.textContent = 'Подборки ▾';
+  bar.parentNode.insertBefore(btn, bar);
+  function closeMenu() { bar.classList.remove('open'); btn.textContent = 'Подборки ▾'; }
+  btn.addEventListener('click', function () {
+    const willOpen = !bar.classList.contains('open');
+    bar.classList.toggle('open', willOpen);
+    btn.textContent = willOpen ? 'Подборки ▴' : 'Подборки ▾';
   });
-  wrap.querySelectorAll('.presets-menu .btn').forEach(function (b) {
-    b.addEventListener('click', function () {
-      if (window.matchMedia('(max-width: 900px)').matches) closeMenu();
-    });
+  bar.addEventListener('click', function (e) {
+    if (mq.matches && e.target.closest('button')) closeMenu();
   });
+  if (mq.addEventListener) mq.addEventListener('change', function (ev) { if (!ev.matches) closeMenu(); });
 })();
 
-/* ---------- Быстрый возврат к каталогу (мобильная версия) ---------- */
+/* ---------- Мобильный трей панелей ---------- */
 (function () {
-  const btn = document.getElementById('backToTree');
-  const tp = document.getElementById('treePanel');
-  if (!btn || !tp) return;
-  let lastY = 0;
-  /* запоминаем позицию каталога, когда пользователь что-то там нажимает */
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest || !e.target.closest('#treePanel')) return;
-    if (e.target.closest('.ts-bar')) return;
-    lastY = window.scrollY;
-  }, true);
-  function sync() {
-    btn.hidden = tp.getBoundingClientRect().bottom < 80;
+  const mq = window.matchMedia('(max-width: 900px)');
+  if (document.getElementById('trayDock')) return;
+  const dock = document.createElement('div');
+  dock.id = 'trayDock';
+  dock.hidden = !mq.matches;
+  dock.innerHTML =
+    '<div id="traySheet" hidden>' +
+      '<div class="tray-nav">' +
+        '<button type="button" data-go="cat">↑ Каталог</button>' +
+        '<button type="button" data-go="det">Детали тега</button>' +
+        '<button type="button" data-go="sel">Выбрано: 0</button>' +
+        '<button type="button" data-go="av">Исключить: 0</button>' +
+      '</div>' +
+      '<div class="tray-actions">' +
+        '<button type="button" id="trayCopyAll" class="btn small">Копировать всё</button>' +
+      '</div>' +
+    '</div>' +
+    '<button id="trayHandle" type="button">☰ Панели</button>';
+  document.body.appendChild(dock);
+
+  const sheet = dock.querySelector('#traySheet');
+  const handle = dock.querySelector('#trayHandle');
+  let open = false;
+  let nSel = 0, nAv = 0;
+
+  function handleBase() {
+    let t = '☰ Панели';
+    if (nSel) t += ' · выбр. ' + nSel;
+    if (nAv) t += ' · искл. ' + nAv;
+    return t;
   }
-  window.addEventListener('scroll', sync, { passive: true });
-  window.addEventListener('resize', sync);
-  btn.addEventListener('click', function () {
-    window.scrollTo({ top: lastY || Math.max(0, tp.offsetTop - 8), behavior: 'smooth' });
+  function setOpen(v) {
+    open = v;
+    sheet.hidden = !v;
+    handle.textContent = v ? '× Свернуть' : handleBase();
+  }
+  function update(s, a) {
+    nSel = s; nAv = a;
+    if (!open) handle.textContent = handleBase();
+    sheet.querySelector('[data-go="sel"]').textContent = 'Выбрано: ' + nSel;
+    sheet.querySelector('[data-go="av"]').textContent = 'Исключить: ' + nAv;
+  }
+  function go(key) {
+    const map = {
+      cat: document.getElementById('treePanel'),
+      det: document.getElementById('tagDetails'),
+      sel: document.getElementById('selPanel'),
+      av: document.getElementById('avoidPanel')
+    };
+    const t = map[key];
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setOpen(false);
+  }
+  handle.addEventListener('click', function () { setOpen(!open); });
+  sheet.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-go]');
+    if (b) go(b.getAttribute('data-go'));
   });
-  sync();
+  const copyAll = dock.querySelector('#trayCopyAll');
+  copyAll.addEventListener('click', function () {
+    copyToClipboard(buildShare(), copyAll);
+    setOpen(false);
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (open && !e.target.closest('#trayDock')) setOpen(false);
+  });
+  if (mq.addEventListener) mq.addEventListener('change', function (ev) {
+    dock.hidden = !ev.matches;
+    if (!ev.matches) setOpen(false);
+  });
+  window.TrebloTray = { update: update };
 })();
 
 load();
@@ -755,56 +790,54 @@ async function load() {
     applyExternal(JSON.parse(localStorage.getItem(STORE) || '[]'));
     setView(viewMode);
     refreshPresetsSelect();
-    refreshActionBar();
   } catch (e) {
     console.error(e);
     $('tagDesc').textContent = 'Ошибка загрузки data.json: ' + e.message;
   }
 }
 
-/* ---------- Подсказка при наведении на тег (и тап на сенсорных экранах) ---------- */
+/* ---------- Подсказка: наведение на компе, тап на телефоне ---------- */
 (function () {
   const tip = document.createElement('div');
   tip.className = 'tag-tooltip';
   tip.hidden = true;
   document.body.appendChild(tip);
 
-  const touch = window.matchMedia('(hover: none)').matches;
-  let pinned = null;
+  const coarse = window.matchMedia('(hover: none)').matches;
+  let tipFor = null;
 
-  function hide() { tip.hidden = true; pinned = null; }
-  window.__trebloHideTip = hide;
+  function hide() { tip.hidden = true; tipFor = null; }
 
-  function showAt(elx) {
-    const desc = window.TAG_DESCRIPTIONS && TAG_DESCRIPTIONS[elx.getAttribute('data-tag')];
+  function showFor(node) {
+    const desc = window.TAG_DESCRIPTIONS && TAG_DESCRIPTIONS[node.getAttribute('data-tag')];
     if (!desc) { hide(); return; }
     tip.textContent = desc;
     tip.hidden = false;
-    const r = elx.getBoundingClientRect();
-    const top = r.top > tip.offsetHeight + 12 ? r.top - tip.offsetHeight - 8 : r.bottom + 8;
-    tip.style.top = top + window.scrollY + 'px';
+    const r = node.getBoundingClientRect();
+    const top = r.top > tip.offsetHeight + 12 ? r.top + window.scrollY - tip.offsetHeight - 8 : r.bottom + window.scrollY + 8;
+    tip.style.top = top + 'px';
     tip.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.innerWidth - tip.offsetWidth - 8)) + 'px';
   }
 
-  if (!touch) {
-    document.addEventListener('mouseover', function (e) {
-      if (e.target.closest('.chip-x')) { hide(); return; }
-      const elx = e.target.closest('[data-tag]');
-      if (!elx) { return; }
-      showAt(elx);
-    });
-    document.addEventListener('mouseout', function (e) {
-      if (e.target.closest('[data-tag]')) hide();
-    });
-    window.addEventListener('scroll', hide, true);
-  } else {
+  if (coarse) {
     document.addEventListener('click', function (e) {
       if (e.target.closest('.chip-x')) { hide(); return; }
       const elx = e.target.closest('[data-tag]');
       if (!elx) { hide(); return; }
-      if (pinned === elx) { hide(); return; }
-      pinned = elx;
-      showAt(elx);
+      if (tipFor === elx) { hide(); return; }
+      tipFor = elx;
+      showFor(elx);
+    });
+  } else {
+    document.addEventListener('mouseover', function (e) {
+      if (e.target.closest('.chip-x')) { hide(); return; }
+      const elx = e.target.closest('[data-tag]');
+      if (!elx) { return; }
+      showFor(elx);
+    });
+    document.addEventListener('mouseout', function (e) {
+      if (e.target.closest('[data-tag]')) hide();
     });
   }
+  window.addEventListener('scroll', hide, true);
 })();
