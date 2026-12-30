@@ -22,3 +22,10 @@
 [data-theme="dark"] .fav-chip.fav-on { background: #3a5bd9; border-color: #3a5bd9; color: #fff; }
 [data-theme="dark"] .fav-star { color: #4a5468; }
 [data-theme="dark"] .fav-star.faved { color: #f5b942; }
+/* Вкладка Избранные (favtab) */
+.fav-tab { color: #9a6b00; font-weight: 600; }
+.fav-tab.active { border-color: #f5b942; }
+.fav-empty { color: #8a8f9a; font-size: 13px; padding: 4px 0; }
+[data-theme="dark"] .fav-tab { color: #e8c26a; }
+[data-theme="dark"] .fav-tab.active { color: #f5b942; }
+[data-theme="dark"] .fav-empty { color: #8a93a8; }
