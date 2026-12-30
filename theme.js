@@ -75,17 +75,9 @@
     var bubble = document.createElement("div");
     bubble.className = "ttx-hint-bubble";
     bubble.textContent = "Выбери категорию ниже — раскроется каталог тегов";
-    document.body.appendChild(bubble);
-
-    function place() {
-      var r = bar.getBoundingClientRect();
-      /* плашка ПОД полосой категорий, а не над ней */
-      bubble.style.top = (window.scrollY + r.bottom + 8) + "px";
-      var x = window.scrollX + r.left;
-      bubble.style.left = x + "px";
-    }
-    place();
-    window.addEventListener("resize", place);
+    /* пузырь живёт в потоке сразу ПОД полосой категорий:
+       не перекрывает табы и не требует пересчёта координат */
+    if (bar.parentNode) bar.parentNode.insertBefore(bubble, bar.nextSibling);
 
     var finished = false;
     function finish() {

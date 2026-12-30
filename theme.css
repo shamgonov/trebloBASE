@@ -233,8 +233,9 @@ html[data-mode="avoid"] #ttxModeStrip { background: #ef4444; }
   50% { box-shadow: 0 0 0 2px rgba(52,211,153,.95), 0 0 14px rgba(52,211,153,.85), 0 0 34px rgba(52,211,153,.55); }
 }
 .ttx-hint-bubble {
-  position: absolute;
-  z-index: 10000;
+  position: static;
+  display: inline-block; width: max-content; max-width: 100%;
+  margin: 8px 0;
   padding: 8px 14px;
   border-radius: 10px;
   background: #2a2413;
