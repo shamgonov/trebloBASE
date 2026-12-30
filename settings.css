@@ -73,7 +73,6 @@
 .stt-reset:hover { border-color: var(--y-red, #e05252); color: #e05252; }
 .stt-done { background: var(--y-blue, #4f6ef7); border-color: var(--y-blue, #4f6ef7); color: #fff; }
 @media (max-width: 640px) {
-  .stt-gear { top: 8px; right: 60px; width: 36px; height: 36px; }
   .stt-box { padding: 14px; }
 }
 /* компактные строки вкладок + сворачиваемый блок */
@@ -93,3 +92,14 @@
 }
 .stt-tabs-toggle:hover { opacity: 1; }
 .stt-chev { display: inline-block; width: 11px; font-size: 11px; }
+
+/* мобильная шестерёнка: внизу, рядом с кнопкой «Панели» */
+@media (max-width: 900px) {
+  .stt-gear {
+    top: auto; right: auto;
+    left: calc(50% + 72px);
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: 44px; height: 44px;
+    z-index: 901;
+  }
+}
