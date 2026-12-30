@@ -74,38 +74,36 @@
     bar.classList.add("ttx-hint");
     var bubble = document.createElement("div");
     bubble.className = "ttx-hint-bubble";
-    bubble.textContent = "Выбери категорию — раскроется каталог тегов";
+    bubble.textContent = "Выбери категорию ниже — раскроется каталог тегов";
     document.body.appendChild(bubble);
 
     function place() {
       var r = bar.getBoundingClientRect();
-      bubble.style.top = (window.scrollY + r.top - 46) + "px";
-      var x = window.scrollX + r.left + r.width / 2 - bubble.offsetWidth / 2;
-      x = Math.max(8, Math.min(x, window.scrollX + window.innerWidth - bubble.offsetWidth - 8));
+      /* плашка ПОД полосой категорий, а не над ней */
+      bubble.style.top = (window.scrollY + r.bottom + 8) + "px";
+      var x = window.scrollX + r.left;
       bubble.style.left = x + "px";
     }
     place();
     window.addEventListener("resize", place);
 
+    var finished = false;
     function finish() {
+      if (finished) return;
+      finished = true;
       bar.classList.remove("ttx-hint");
       if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
+      document.removeEventListener("click", finish, true);
       try { localStorage.setItem(HINT_KEY, "1"); } catch (e) {}
     }
-    bar.addEventListener("click", finish);
-    var s = document.getElementById("tsSearch") || document.getElementById("search");
-    if (s) s.addEventListener("focus", finish, { once: true });
+    /* гасим подсказку первым же тапом в любом месте страницы */
+    document.addEventListener("click", finish, true);
     setTimeout(function () {
-      if (bar.classList.contains("ttx-hint")) finish();
+      if (!finished) finish();
     }, 25000);
   }
 
   function init() { initTheme(); initStrip(); initDots(); initHint(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
-})();
-/* ---- header-cleanup (script) ---- */
-(function () {
-  var t = document.getElementById("mobPresetsToggle");
-  if (t) t.textContent = "Подборки / загрузить / сохранить";
 })();
