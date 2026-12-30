@@ -1,1 +1,4 @@
-﻿treblo_dump*.txt
+treblo_dump*.txt
+_backup/
+tags_exchange.csv
+missing_desc.txt
