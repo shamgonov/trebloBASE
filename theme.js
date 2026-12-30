@@ -1,89 +1,106 @@
-/* ============================================================
-   ТЕМА «ЯНТАРЬ» — переключатель тёмной/светлой, индикатор
-   режима, цветные точки вкладок. Вёрстку app.js не трогает.
-   ============================================================ */
 (function () {
-  'use strict';
+  "use strict";
+  var THEME_KEY = "tte-theme";
+  var HINT_KEY = "tte-hint-done";
+  var DOTS = ["#4f83ff", "#34d399", "#a78bfa", "#2dd4bf", "#f59e0b", "#fbbf24"];
 
-  var KEY = 'trebloTheme';
-
-  function apply(t) {
-    if (t === 'light') document.documentElement.removeAttribute('data-theme');
-    else document.documentElement.setAttribute('data-theme', 'dark');
+  function getTabsBar() {
+    return document.getElementById("tabsBar") || document.querySelector(".tabs-bar");
   }
 
-  var saved = null;
-  try { saved = localStorage.getItem(KEY); } catch (e) {}
-  /* тёмная по умолчанию; выбор запоминается */
-  apply(saved === 'light' ? 'light' : 'dark');
-
-  /* --- кнопка ☀/🌙 --- */
-  var btn = document.createElement('button');
-  btn.id = 'trebloThemeBtn';
-  btn.type = 'button';
-
-  function sync() {
-    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    btn.textContent = dark ? '\u2600\uFE0F' : '\uD83C\uDF19';
-    btn.title = dark ? 'Светлая тема' : 'Тёмная тема';
-    btn.setAttribute('aria-label', btn.title);
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    var b = document.querySelector(".ttx-theme-btn");
+    if (b) b.textContent = t === "light" ? "\u263E" : "\u2600";
   }
 
-  btn.addEventListener('click', function () {
-    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    var next = dark ? 'light' : 'dark';
-    apply(next);
-    try { localStorage.setItem(KEY, next); } catch (e) {}
-    sync();
-  });
-
-  /* --- индикатор режима (синий/красный) --- */
-  var strip = document.createElement('div');
-  strip.id = 'trebloModeStrip';
-
-  function mount() {
-    if (!document.body) return;
+  function initTheme() {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ttx-theme-btn";
+    btn.title = "Сменить тему";
+    btn.addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      applyTheme(next);
+    });
     document.body.appendChild(btn);
-    document.body.appendChild(strip);
-    sync();
-    paintTabs();
+    var saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+    applyTheme(saved === "light" ? "light" : "dark");
   }
-  if (document.body) mount();
-  else document.addEventListener('DOMContentLoaded', mount);
 
-  setInterval(function () {
-    if (!strip.parentNode) return;
-    var av = document.querySelector('.mode-seg.mode-on-av');
-    strip.classList.toggle('avoid', !!av);
-  }, 400);
+  function updateModeStrip() {
+    var av = document.querySelector("#modeAvoid.mode-on-av") !== null;
+    document.documentElement.setAttribute("data-mode", av ? "avoid" : "add");
+  }
 
-  /* --- цветные точки вкладок --- */
-  var COLORS = [
-    ['Жанры', '#4f6ef7'],
-    ['Вокал', '#34c07c'],
-    ['Продакшн', '#a06ef7'],
-    ['Инструменты', '#2fb9a8'],
-    ['Настроение', '#f08a3c'],
-    ['Эпохи', '#f0a63c'],
-    ['Прочее', '#9aa3b5']
-  ];
+  function initStrip() {
+    var d = document.createElement("div");
+    d.id = "ttxModeStrip";
+    document.body.appendChild(d);
+    var sw = document.getElementById("modeSwitch");
+    if (sw && window.MutationObserver) {
+      new MutationObserver(updateModeStrip).observe(sw, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    }
+    document.addEventListener("click", function () { setTimeout(updateModeStrip, 30); }, true);
+    updateModeStrip();
+  }
 
-  function paintTabs() {
-    var btns = document.querySelectorAll('.tab-btn');
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      if (b.querySelector('.tab-dot')) continue;
-      var txt = (b.textContent || '').trim();
-      for (var j = 0; j < COLORS.length; j++) {
-        if (txt.indexOf(COLORS[j][0]) !== -1) {
-          var d = document.createElement('span');
-          d.className = 'tab-dot';
-          d.style.background = COLORS[j][1];
-          b.insertBefore(d, b.firstChild);
-          break;
-        }
-      }
+  function paintDots() {
+    var bar = getTabsBar();
+    if (!bar) return;
+    var tabs = bar.querySelectorAll(".tab-btn");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.add("ttx-tab");
+      tabs[i].style.setProperty("--ttx-dot", DOTS[i % DOTS.length]);
     }
   }
-  setInterval(paintTabs, 800);
+
+  function initDots() {
+    paintDots();
+    var bar = getTabsBar();
+    if (bar && window.MutationObserver) {
+      new MutationObserver(paintDots).observe(bar, { childList: true, subtree: true });
+    }
+  }
+
+  function initHint() {
+    var done = null;
+    try { done = localStorage.getItem(HINT_KEY); } catch (e) {}
+    if (done) return;
+    var bar = getTabsBar();
+    if (!bar) return;
+    bar.classList.add("ttx-hint");
+    var bubble = document.createElement("div");
+    bubble.className = "ttx-hint-bubble";
+    bubble.textContent = "Выбери категорию — раскроется каталог тегов";
+    document.body.appendChild(bubble);
+
+    function place() {
+      var r = bar.getBoundingClientRect();
+      bubble.style.top = (window.scrollY + r.top - 46) + "px";
+      var x = window.scrollX + r.left + r.width / 2 - bubble.offsetWidth / 2;
+      x = Math.max(8, Math.min(x, window.scrollX + window.innerWidth - bubble.offsetWidth - 8));
+      bubble.style.left = x + "px";
+    }
+    place();
+    window.addEventListener("resize", place);
+
+    function finish() {
+      bar.classList.remove("ttx-hint");
+      if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
+      try { localStorage.setItem(HINT_KEY, "1"); } catch (e) {}
+    }
+    bar.addEventListener("click", finish);
+    var s = document.getElementById("tsSearch") || document.getElementById("search");
+    if (s) s.addEventListener("focus", finish, { once: true });
+    setTimeout(function () {
+      if (bar.classList.contains("ttx-hint")) finish();
+    }, 25000);
+  }
+
+  function init() { initTheme(); initStrip(); initDots(); initHint(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();

@@ -186,3 +186,61 @@ html[data-theme="dark"] #trebloThemeBtn {
   transition: background .2s; pointer-events: none;
 }
 #trebloModeStrip.avoid { background: #e05252; }
+
+
+/* === PATCH mobile-hint (script) === */
+@media (max-width: 760px) {
+  #treePanel { overflow-x: hidden; }
+  #treePanel .card, #treePanel .tile, #treePanel .list-row, #treePanel .node-head {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  #treePanel div[class*="grid"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+.ttx-theme-btn {
+  position: fixed; top: 12px; right: 12px; z-index: 10001;
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.15);
+  background: #1e212b; color: #fff;
+  font-size: 18px; line-height: 1; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+html[data-theme="light"] .ttx-theme-btn { background: #f1f3f7; color: #333; }
+#ttxModeStrip {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 4px; z-index: 9999;
+  background: #4f83ff; transition: background .2s;
+}
+html[data-mode="avoid"] #ttxModeStrip { background: #ef4444; }
+.ttx-tab::before {
+  content: "";
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  margin-right: 7px;
+  background: var(--ttx-dot, #fbbf24);
+  vertical-align: middle;
+}
+.tabs-bar.ttx-hint {
+  border-radius: 12px;
+  animation: ttxNeon 1.8s ease-in-out infinite;
+}
+@keyframes ttxNeon {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(251,191,36,.95), 0 0 12px rgba(251,191,36,.85), 0 0 30px rgba(251,191,36,.55); }
+  50% { box-shadow: 0 0 0 2px rgba(52,211,153,.95), 0 0 14px rgba(52,211,153,.85), 0 0 34px rgba(52,211,153,.55); }
+}
+.ttx-hint-bubble {
+  position: absolute;
+  z-index: 10000;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #2a2413;
+  color: #fde68a;
+  font-size: 14px;
+  box-shadow: 0 0 10px rgba(251,191,36,.4);
+  pointer-events: none;
+}
+/* === END PATCH === */
