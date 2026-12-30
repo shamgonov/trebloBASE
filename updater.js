@@ -1,10 +1,21 @@
 (function () {
   "use strict";
   var KEY = "tte-version";
+  var SNOOZE = "tte-upd-snooze";
   var shown = null;
   var lastCheck = 0;
 
-  function ver(v) { try { return localStorage.getItem(v); } catch (e) { return null; } }
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  /* (loopfix) баннер только когда серверная версия СТРОГО новее принятой:
+     откат из CDN-кэша GH Pages баннер больше не вызывает */
+  function newer(server, accepted) {
+    var a = parseInt(server, 10);
+    var b = parseInt(accepted, 10);
+    if (!isNaN(a) && !isNaN(b)) return a > b;
+    return String(server) !== String(accepted);
+  }
 
   /* (updaterfix) перепроверка: при возврате на вкладку, после bfcache и по таймеру */
   function check(force) {
@@ -13,7 +24,7 @@
     lastCheck = now;
     fetch("VERSION.json?t=" + now, { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) { if (data) maybeShow(data); })
+      .then(function (data) { if (data && data.version !== undefined) maybeShow(data); })
       .catch(function () {});
   }
   check(true);
@@ -25,10 +36,16 @@
   setInterval(check, 5 * 60 * 1000);
 
   function maybeShow(data) {
-    var cur = ver(KEY);
-    if (cur === data.version) return;
+    /* (loopfix) первый визит или очистка хранилища: тихо принимаем
+       текущую серверную версию как базу — без баннера */
+    var accepted = get(KEY);
+    if (accepted === null) { set(KEY, String(data.version)); return; }
+    if (!newer(data.version, accepted)) return;
     if (shown && shown.dataset.version === data.version) return;
     if (shown) shown.remove();
+    /* (loopfix) «Позже» — настоящая пауза на 12 часов, а не до следующей проверки */
+    var snooze = parseInt(get(SNOOZE) || "0", 10);
+    if (snooze && Date.now() < snooze) return;
     build(data);
   }
 
@@ -49,7 +66,8 @@
 
     function act(name) {
       if (name === "upd") {
-        try { localStorage.setItem(KEY, data.version); } catch (e) {}
+        set(KEY, data.version);
+        set(SNOOZE, "0");
         var done = false;
         function go() { if (done) return; done = true;
           location.href = location.pathname + "?v=" + Date.now();
@@ -63,6 +81,7 @@
         var l = b.querySelector(".ttx-upd-list");
         l.hidden = !l.hidden;
       } else {
+        set(SNOOZE, String(Date.now() + 12 * 60 * 60 * 1000));
         if (shown === b) shown = null;
         b.parentNode.removeChild(b);
       }
