@@ -264,3 +264,12 @@ html[data-mode="avoid"] #ttxModeStrip { background: #ef4444; }
 #ttx-update .ttx-upd-btns button{border:2px solid #1c1408;background:transparent;color:#1c1408;
   border-radius:8px;padding:7px 14px;font-size:14px;font-weight:600;cursor:pointer}
 #ttx-update [data-act="upd"]{background:#1c1408;color:#ffb545;border-color:#1c1408}
+/* Поле поиска Treblo в тёмной теме (searchfix) */
+[data-theme="dark"] #tsSearch {
+  background: #232a3a !important;
+  color: #e8eaf0 !important;
+  border-color: #3a4152 !important;
+}
+[data-theme="dark"] #tsSearch::placeholder {
+  color: #8a93a6 !important;
+}
