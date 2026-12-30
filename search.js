@@ -35,12 +35,25 @@
       if (n.includes(ru)) en.forEach(e => set.add(e));
     return [...set].filter(v => v.length >= 2);
   }
+  let ALIAS_NORM = null;
+  function getAliases() {
+    if (ALIAS_NORM || !window.TAG_ALIASES) return ALIAS_NORM;
+    const m = {};
+    for (const k of Object.keys(window.TAG_ALIASES)) {
+      const arr = window.TAG_ALIASES[k] || [];
+      m[norm(k)] = arr.map(norm);
+    }
+    ALIAS_NORM = m;
+    return m;
+  }
   function search(q) {
     const vs = variants(q);
     if (!vs.length) return [];
     const out = [];
+    const AL = getAliases() || {};
     for (const it of index) {
       const name = norm(it.name);
+      const alRaw = (AL && AL[name]) || [];
       const hay = norm(it.name + ' ' + it.desc + ' ' + it.branch + ' ' + it.sub);
       let score = 0;
       for (const v of vs) {
@@ -48,6 +61,11 @@
         else if (name.startsWith(v)) score = Math.max(score, 80);
         else if (name.includes(v)) score = Math.max(score, 60);
         else if (hay.includes(v)) score = Math.max(score, 30);
+        for (const al of alRaw) {
+          if (al === v) score = Math.max(score, 95);
+          else if (al.startsWith(v)) score = Math.max(score, 75);
+          else if (al.includes(v)) score = Math.max(score, 55);
+        }
       }
       if (score) out.push({ ...it, score });
     }
