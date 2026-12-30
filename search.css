@@ -55,3 +55,19 @@
   background: #3a5bd9 !important;
   color: #ffffff !important;
 }
+/* Окно поиска в тёмной теме (winfix) */
+[data-theme="dark"] .ts-win {
+  background: #1b2130 !important;
+  color: #e8eaf0 !important;
+  border-color: #3a4152 !important;
+}
+[data-theme="dark"] .ts-win * {
+  color: #e8eaf0 !important;
+}
+[data-theme="dark"] .ts-win button {
+  background: #232a3a !important;
+  border-color: #3a4152 !important;
+}
+[data-theme="dark"] .ts-win .ts-bar {
+  background: #232a3a !important;
+}
