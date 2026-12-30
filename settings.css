@@ -104,3 +104,15 @@
     z-index: 901;
   }
 }
+
+/* мобильная кнопка темы: внизу, слева от кнопки «Панели» */
+@media (max-width: 900px) {
+  .ttx-theme-btn {
+    position: fixed;   /* приклеена к экрану, не скроллится */
+    top: auto;
+    left: calc(50% - 116px);   /* зеркально шестерёнке: 72px отступ + 44px ширина */
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: 44px; height: 44px;
+    z-index: 901;
+  }
+}
