@@ -1,4 +1,4 @@
-﻿/* Treblo Search — поисковые окна поверх каталога */
+/* Treblo Search — поисковые окна поверх каталога */
 (async function () {
   const data = await (await fetch('data.json', { cache: 'no-store' })).json();
 
@@ -65,8 +65,9 @@
     for (const w of wins.values()) w.count.textContent = `Найдено: ${w.n} · Выбрано: ${selected.size}`;
   }
 
-  /* --- тултип --- */
+  /* --- тултип (только для устройств с мышью) --- */
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
   const tip = document.createElement('div');
   tip.className = 'ts-tip'; tip.hidden = true;
   document.body.appendChild(tip);
@@ -108,9 +109,11 @@
     chip.className = 'ts-chip' + (selected.has(item.name) ? ' ts-sel' : '');
     chip.innerHTML = `<span>${esc(item.name)}</span><span class="ts-path">${esc(item.branch)} / ${esc(item.sub)}</span>`;
     chip._name = item.name;
-    chip.addEventListener('mouseenter', e => showTip(e, item));
-    chip.addEventListener('mousemove', moveTip);
-    chip.addEventListener('mouseleave', () => { tip.hidden = true; });
+    if (canHover) {
+      chip.addEventListener('mouseenter', e => showTip(e, item));
+      chip.addEventListener('mousemove', moveTip);
+      chip.addEventListener('mouseleave', () => { tip.hidden = true; });
+    }
     chip.addEventListener('click', () => {
       selected.has(item.name) ? selected.delete(item.name) : selected.add(item.name);
       saveSel();
@@ -138,8 +141,13 @@
     else for (const item of results) body.appendChild(makeChip(item));
     document.body.appendChild(el);
     const i = wins.size;
-    el.style.left = (80 + i * 36) + 'px';
-    el.style.top = (90 + i * 28) + 'px';
+    if (window.innerWidth < 700) {
+      el.style.left = '8px';
+      el.style.top = Math.min(56 + i * 24, window.innerHeight - 160) + 'px';
+    } else {
+      el.style.left = (80 + i * 36) + 'px';
+      el.style.top = (90 + i * 28) + 'px';
+    }
     const w = { el, minimized: false, n: results.length, count: el.querySelector('.ts-foot span') };
     wins.set(query, w);
     bring(w);
@@ -149,19 +157,19 @@
     el.querySelector('.ts-copy').addEventListener('click', () =>
       navigator.clipboard.writeText([...selected].join(', ')));
     const head = el.querySelector('.ts-head');
-    head.addEventListener('mousedown', e => {
+    head.addEventListener('pointerdown', e => {
       if (e.target.closest('.ts-btn')) return;
       bring(w);
       const dx = e.clientX - el.offsetLeft, dy = e.clientY - el.offsetTop;
       const mv = ev => { el.style.left = ev.clientX - dx + 'px'; el.style.top = ev.clientY - dy + 'px'; };
-      const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); };
-      addEventListener('mousemove', mv); addEventListener('mouseup', up);
+      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
     });
-    el.addEventListener('mousedown', () => bring(w));
+    el.addEventListener('pointerdown', () => bring(w));
   }
 
   /* --- закрытие по фону и ESC --- */
-  document.addEventListener('mousedown', e => {
+  document.addEventListener('pointerdown', e => {
     if (e.target.closest('.ts-win') || e.target.closest('.ts-bar') || e.target.closest('.smart-search')) return;
     const w = topWindow();
     if (w) closeWindow(w);
@@ -175,8 +183,8 @@
   bar.className = 'ts-bar';
   bar.innerHTML = `<input id="tsSearch" type="text" placeholder="Поиск тегов: рэп, rap, ambient…"><button>Найти</button>`;
   const tp = document.getElementById('treePanel');
-const ms = document.getElementById('modeSwitch');
-if (tp && ms) tp.insertBefore(bar, ms); else document.body.appendChild(bar);
+  const ms = document.getElementById('modeSwitch');
+  if (tp && ms) tp.insertBefore(bar, ms); else document.body.appendChild(bar);
   const input = bar.querySelector('input');
   const run = () => { const q = input.value.trim(); if (q) openWindow(q, search(q)); };
   bar.querySelector('button').addEventListener('click', run);
@@ -188,6 +196,3 @@ if (tp && ms) tp.insertBefore(bar, ms); else document.body.appendChild(bar);
     clearSelected: () => { selected.clear(); saveSel(); }
   };
 })();
-
-
-

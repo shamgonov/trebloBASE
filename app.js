@@ -1,4 +1,4 @@
-﻿let all = [];
+let all = [];
 let selected = [];
 let avoid = [];
 let avoidMode = false;
@@ -711,24 +711,40 @@ async function load() {
   tip.className = 'tag-tooltip';
   tip.hidden = true;
   document.body.appendChild(tip);
+  const noHover = window.matchMedia && window.matchMedia('(hover: none)').matches;
+  let pinned = null;
 
-  function hide() { tip.hidden = true; }
+  function hide() { tip.hidden = true; pinned = null; }
 
-  document.addEventListener('mouseover', function (e) {
-    if (e.target.closest('.chip-x')) { hide(); return; }
-    const elx = e.target.closest('[data-tag]');
-    if (!elx) { return; }
+  function showFor(elx) {
     const desc = window.TAG_DESCRIPTIONS && TAG_DESCRIPTIONS[elx.getAttribute('data-tag')];
-    if (!desc) { hide(); return; }
+    if (!desc) return;
     tip.textContent = desc;
     tip.hidden = false;
     const r = elx.getBoundingClientRect();
     const top = r.top > tip.offsetHeight + 12 ? r.top - tip.offsetHeight - 8 : r.bottom + 8;
     tip.style.top = top + window.scrollY + 'px';
     tip.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.innerWidth - tip.offsetWidth - 8)) + 'px';
+  }
+
+  document.addEventListener('mouseover', function (e) {
+    if (pinned) return;
+    if (e.target.closest('.chip-x')) { hide(); return; }
+    const elx = e.target.closest('[data-tag]');
+    if (!elx) { return; }
+    showFor(elx);
   });
   document.addEventListener('mouseout', function (e) {
     if (e.target.closest('[data-tag]')) hide();
   });
   window.addEventListener('scroll', hide, true);
+
+  /* На тач-экранах наведения нет: подсказка по тапу, снимается тапом мимо тега */
+  if (noHover) {
+    document.addEventListener('click', function (e) {
+      const elx = e.target.closest('[data-tag]');
+      if (elx) { pinned = elx; showFor(elx); }
+      else hide();
+    });
+  }
 })();

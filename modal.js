@@ -1,4 +1,4 @@
-﻿/* Treblo Modal: выбранные (синяя), исключения (красная), найденные (синяя) */
+/* Treblo Modal: выбранные (синяя), исключения (красная), найденные (синяя) */
 (async function () {
   const index = {};
   try {
@@ -88,7 +88,8 @@
   }
 
   function close() { overlay.hidden = true; }
-  overlay.addEventListener('mousedown', e => { if (e.target === overlay) close(); });
+  /* pointerdown вместо mousedown: работает и от мыши, и от тапа на телефоне */
+  overlay.addEventListener('pointerdown', e => { if (e.target === overlay) close(); });
   q('.tm-close').addEventListener('click', close);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !overlay.hidden) close(); });
   q('.tm-copy').addEventListener('click', () => {
@@ -103,3 +104,20 @@
 
   window.TrebloModal = { showSelected, showAvoid, showList };
 })();
+
+/* ================= МОБИЛЬНЫЙ АДАПТИВ (до 900px) ================= */
+@media (max-width: 900px) {
+  .tm-overlay { align-items: flex-end; padding: 0; }
+  .tm-modal { width: 100%; max-width: 100%; max-height: 92vh; border-radius: 14px 14px 0 0; }
+  .tm-head { padding: 12px; }
+  .tm-close { font-size: 22px; min-width: 44px; min-height: 44px; flex-shrink: 0; }
+  .tm-title { font-size: 16px; }
+  .tm-body { padding: 6px 12px; -webkit-overflow-scrolling: touch; }
+  .tm-row { padding: 10px 2px; }
+  .tm-row .tm-name { font-size: 15px; }
+  .tm-path { font-size: 11px; }
+  .tm-note { font-size: 14px; }
+  .tm-foot { padding: 10px 12px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); gap: 6px; }
+  .tm-copy { min-height: 44px; padding: 10px 14px; font-size: 15px; flex: 1; }
+  .tm-count { font-size: 12px; }
+}

@@ -131,3 +131,55 @@ header p { margin: 3px 0 10px; color: #6b7280; font-size: 13px; }
   font-size: 13px; line-height: 1.45;
   pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.4);
 }
+
+/* ============================================================
+   Мобильный адаптив (добавлено)
+   ============================================================ */
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  body { overflow-y: auto; -webkit-text-size-adjust: 100%; }
+
+  header { padding: 8px 12px 10px; }
+  header h1 { font-size: 18px; }
+  header p { font-size: 12px; margin-bottom: 6px; }
+
+  .presets-bar { gap: 6px; }
+  .presets-bar select { max-width: 100%; flex: 1 1 160px; }
+  .presets-sep { display: none; }
+
+  .btn.small { padding: 9px 12px; min-height: 38px; }
+  .btn.small:active { transform: scale(.97); }
+
+  .layout { gap: 12px; padding: 10px 10px 24px; }
+  #treePanel { overflow: visible; padding: 10px; }
+  .sidebar { overflow: visible; }
+
+  #modeSwitch { width: 100%; margin-bottom: 8px; }
+  .mode-seg { flex: 1; padding: 12px 10px; font-size: 14px; }
+
+  .toolbar { gap: 4px; }
+  .icon-btn { min-width: 42px; height: 40px; font-size: 17px; }
+  .icon-btn.wide { font-size: 14px; padding: 0 10px; }
+
+  .tab-btn { padding: 10px 14px; font-size: 14px; }
+
+  .node-head { padding: 10px 12px; font-size: 15px; }
+  .sub-head { font-size: 14px; margin-left: 8px; }
+  .node-body { margin-left: 8px; padding-left: 8px; }
+
+  .card { padding: 7px 12px; margin: 4px 6px 4px 0; font-size: 14px; border-radius: 16px; }
+
+  .tag-chip { padding: 5px 8px 5px 12px; font-size: 14px; }
+  .chip-x { padding: 6px 8px; font-size: 16px; }
+
+  .list-row { padding: 10px; font-size: 15px; }
+  .tiles-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .tile { padding: 10px 12px; }
+  .tile .tile-name { font-size: 14px; }
+  .tile .tile-path { font-size: 12px; }
+
+  .details, .panel { padding: 12px; }
+  .details p { font-size: 14px; }
+
+  .tag-tooltip { max-width: min(320px, calc(100vw - 24px)); }
+}
