@@ -107,6 +107,7 @@ function visible(it) {
 
 function makeCard(it) {
   const c = el('div', 'card', it.o);
+  c.setAttribute('data-tag', it.o);
   c.classList.toggle('selected', selected.indexOf(it.o) >= 0);
   c.classList.toggle('avoid', avoid.indexOf(it.o) >= 0);
   it.card = c;
@@ -158,6 +159,7 @@ function renderList(tree) {
     tree.appendChild(el('div', 'list-group-head', brName));
     g[brName].forEach(function (it) {
       const row = el('div', 'list-row');
+      row.setAttribute('data-tag', it.o);
       row.appendChild(el('span', null, it.o));
       row.appendChild(el('span', 'list-path', it.br + ' > ' + it.sub));
       row.classList.toggle('selected', selected.indexOf(it.o) >= 0);
@@ -177,6 +179,7 @@ function renderTiles(tree) {
     const grid = el('div', 'tiles-grid');
     g[brName].forEach(function (it) {
       const t = el('div', 'tile');
+      t.setAttribute('data-tag', it.o);
       t.appendChild(el('div', 'tile-name', it.o));
       t.appendChild(el('div', 'tile-path', it.br + ' > ' + it.sub));
       t.classList.toggle('selected', selected.indexOf(it.o) >= 0);
@@ -304,6 +307,7 @@ function renderChips(box, list, cls) {
   if (!list.length) { box.textContent = 'Нет тегов'; return; }
   list.forEach(function (name) {
     const chip = el('span', 'tag-chip' + (cls ? ' ' + cls : ''));
+    chip.setAttribute('data-tag', name);
     chip.appendChild(el('span', null, name));
     const x = el('button', 'chip-x', '×');
     x.title = 'Убрать тег';
@@ -328,7 +332,7 @@ function refreshPanel() {
   const item = all.find(function (x) { return x.o === last; });
   if (item) {
     $('tagDesc').textContent = (item.t ? item.t + ' | ' : '') + item.br + ' > ' + item.sub;
-    $('tagNote').textContent = item.note ? item.note : 'Описание пока не заполнено.';
+    $('tagNote').textContent = (window.TAG_DESCRIPTIONS && TAG_DESCRIPTIONS[item.o]) || item.note || 'Описание пока не заполнено.';
   } else {
     $('tagDesc').textContent = 'Выберите тег, чтобы увидеть описание';
     $('tagNote').textContent = '';
@@ -700,3 +704,31 @@ async function load() {
 
 
 
+
+/* ---------- Подсказка при наведении на тег ---------- */
+(function () {
+  const tip = document.createElement('div');
+  tip.className = 'tag-tooltip';
+  tip.hidden = true;
+  document.body.appendChild(tip);
+
+  function hide() { tip.hidden = true; }
+
+  document.addEventListener('mouseover', function (e) {
+    if (e.target.closest('.chip-x')) { hide(); return; }
+    const elx = e.target.closest('[data-tag]');
+    if (!elx) { return; }
+    const desc = window.TAG_DESCRIPTIONS && TAG_DESCRIPTIONS[elx.getAttribute('data-tag')];
+    if (!desc) { hide(); return; }
+    tip.textContent = desc;
+    tip.hidden = false;
+    const r = elx.getBoundingClientRect();
+    const top = r.top > tip.offsetHeight + 12 ? r.top - tip.offsetHeight - 8 : r.bottom + 8;
+    tip.style.top = top + window.scrollY + 'px';
+    tip.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.innerWidth - tip.offsetWidth - 8)) + 'px';
+  });
+  document.addEventListener('mouseout', function (e) {
+    if (e.target.closest('[data-tag]')) hide();
+  });
+  window.addEventListener('scroll', hide, true);
+})();
