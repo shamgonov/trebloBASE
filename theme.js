@@ -1,224 +1,183 @@
-/* theme.js — тема "Янтарь" для Treblo Tag Explorer.
-   Главный инструмент — СКАНЕР ЦВЕТА: он проверяет фактический (computed)
-   цвет каждого элемента и перекрашивает светлые подложки в тёмные,
-   а тёмный текст осветляет. Имена классов не важны — конфликтов нет. */
+/* ============================================================
+   ТЕМА «ЯНТАРЬ» — логика (theme.js)
+   Тёмная по умолчанию, выбор запоминается.
+   Сканер красит всё, что осталось светлым на тёмном фоне:
+   карточки тегов, кнопки, панели — независимо от классов.
+   ============================================================ */
 (function () {
-  "use strict";
+    "use strict";
+    var KEY = "treblo-theme";
+    var DARK = "#14151b", PANEL = "#1e212b", PANEL2 = "#262a37",
+        TEXT = "#e8e6e3", SUB = "#9aa0a6", ACCENT = "#f59e0b";
 
-  var KEY = "tt-theme";
-  var PANEL = "#1e212b";     // тёмная панель
-  var PAGE  = "#14151b";     // фон страницы
-  var PANEL2 = "#262a36";    // поля/неактивные кнопки
-  var BORDER = "#3a3f4d";
-  var TEXT  = "#e8e9ee";
-  var BLUE  = "#5865f2";
-  var RED   = "#e5484d";
+    /* ---------- Кнопка переключения темы ---------- */
+    var btn = document.createElement("button");
+    btn.id = "theme-toggle-btn";
+    btn.type = "button";
+    btn.title = "Переключить тему";
+    btn.setAttribute("aria-label", "Переключить тему");
+    btn.addEventListener("click", function () {
+        setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    });
 
-  var dark = true; // тёмная по умолчанию
-  try {
-    var saved = localStorage.getItem(KEY);
-    if (saved !== null) dark = (saved === "dark");
-  } catch (e) {}
+    /* ---------- Полоска-индикатор режима ---------- */
+    var bar = document.createElement("div");
+    bar.id = "mode-indicator-bar";
+    bar.className = "mode-add";
 
-  /* ---------- утилиты ---------- */
-
-  function lum(cssColor) {
-    if (!cssColor || cssColor === "transparent") return null;
-    var m = cssColor.match(/rgba?\(([^)]+)\)/);
-    if (!m) return null;
-    var p = m[1].trim().split(/[\s,\/]+/).map(Number);
-    if (p.length < 3 || isNaN(p[0]) || isNaN(p[1]) || isNaN(p[2])) return null;
-    var a = (p.length > 3 && !isNaN(p[3])) ? p[3] : 1;
-    if (a < 0.08) return null;
-    return (0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]) / 255;
-  }
-
-  function hasOwnText(el) {
-    for (var i = 0; i < el.childNodes.length; i++) {
-      var n = el.childNodes[i];
-      if (n.nodeType === 3 && n.textContent.trim()) return true;
+    /* ---------- Утилиты цвета ---------- */
+    function parseColor(str) {
+        var m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        if (!m) return null;
+        return { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] };
     }
-    return false;
-  }
+    function lum(c) {
+        if (!c || c.a < 0.05) return -1; // прозрачный
+        return (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255;
+    }
+    function saturation(c) {
+        var mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b);
+        return mx === 0 ? 0 : (mx - mn) / mx;
+    }
 
-  function isUiEl(el) {
-    return !!el.closest("[data-tt-ui]");
-  }
+    /* ---------- Сканер: тёмная тема ---------- */
+    function darkenAll() {
+        var all = document.querySelectorAll("body *");
+        var limit = Math.min(all.length, 5000);
+        for (var i = 0; i < limit; i++) {
+            var el = all[i];
+            var tag = el.tagName;
+            if (tag === "SCRIPT" || tag === "STYLE" || tag === "LINK" ||
+                tag === "META" || tag === "SVG" || tag === "IMG" ||
+                tag === "CANVAS" || tag === "VIDEO" || tag === "AUDIO" ||
+                el === btn || el === bar) continue;
 
-  /* ---------- сканер цвета ---------- */
+            var cs = getComputedStyle(el);
+            var bg = parseColor(cs.backgroundColor);
 
-  function scanElement(el) {
-    if (el.dataset.ttScan) return; // уже обработан
-    var cs;
-    try { cs = getComputedStyle(el); } catch (e) { return; }
+            /* Светлая подложка -> тёмная панель */
+            var L = lum(bg);
+            if (L >= 0.5) {
+                var isAccentBtn = el.tagName === "BUTTON" &&
+                    (/(найти|копировать|сохранить|загрузить|в окно)/i.test(el.textContent || ""));
+                el.style.setProperty("background", isAccentBtn ? ACCENT : PANEL, "important");
+                el.dataset.trec = "1";
+            }
 
-    // фон: светлая подложка -> тёмная панель
-    var bl = lum(cs.backgroundColor);
-    if (bl !== null && bl > 0.55 && cs.backgroundImage === "none") {
-      el.style.setProperty("background-color", PANEL, "important");
-      ["top", "right", "bottom", "left"].forEach(function (side) {
-        var bc = cs["border" + side.charAt(0).toUpperCase() + side.slice(1) + "Color"];
-        var l = lum(bc);
-        if (l !== null && l > 0.55) {
-          el.style.setProperty("border-" + side + "-color", BORDER, "important");
+            /* Тёмный текст на тёмном -> светлый.
+               Акцентные цвета (синие/красные/янтарные насыщенные) не трогаем. */
+            var col = parseColor(cs.color);
+            if (col && col.a > 0.1) {
+                var CL = lum(col);
+                var sat = saturation(col);
+                var isAccent = sat > 0.45 && CL < 0.75; // яркий цвет — оставляем
+                if (!isAccent && CL < 0.35) {
+                    el.style.setProperty("color", TEXT, "important");
+                    el.dataset.trec = "1";
+                } else if (!isAccent && CL > 0.9) {
+                    /* почти белый на белом (невидимый) -> светлый текст */
+                    el.style.setProperty("color", TEXT, "important");
+                    el.dataset.trec = "1";
+                }
+            }
+
+            /* Светлые рамки -> тёмные */
+            var bc = parseColor(cs.borderColor);
+            if (bc && lum(bc) > 0.7) {
+                el.style.setProperty("border-color", "#3a4053", "important");
+                el.dataset.trec = "1";
+            }
         }
-      });
-      bl = lum(PANEL);
-      el.dataset.ttScan = "1";
-    }
 
-    // текст: тёмный текст на тёмном фоне -> светлый
-    if (hasOwnText(el)) {
-      var cl = lum(cs.color);
-      if (cl !== null && cl < 0.35) {
-        var bgNow = (bl !== null && bl > 0.03) ? bl : lum(PAGE);
-        if (bgNow !== null && bgNow < 0.45) {
-          el.style.setProperty("color", TEXT, "important");
-          el.dataset.ttScan = "1";
+        /* Подписи внутри перекрашенных панелей — приглушённые */
+        var subs = document.querySelectorAll(
+            "small, .muted, .hint, .subtitle, [class*='sub' i], [class*='path' i], [class*='desc' i]"
+        );
+        for (var j = 0; j < subs.length; j++) {
+            if (subs[j].dataset.trec) continue;
+            var c = parseColor(getComputedStyle(subs[j]).color);
+            if (c && c.a > 0.1 && saturation(c) < 0.3 && lum(c) < 0.4) {
+                subs[j].style.setProperty("color", SUB, "important");
+                subs[j].dataset.trec = "1";
+            }
         }
-      }
     }
-  }
 
-  function scanAll() {
-    if (!dark) return;
-    var all = document.querySelectorAll("body *");
-    for (var i = 0; i < all.length; i++) {
-      if (isUiEl(all[i])) continue;
-      scanElement(all[i]);
+    /* ---------- Сброс к светлой ---------- */
+    function resetAll() {
+        var marked = document.querySelectorAll("[data-trec]");
+        for (var i = 0; i < marked.length; i++) {
+            marked[i].style.removeProperty("background");
+            marked[i].style.removeProperty("color");
+            marked[i].style.removeProperty("border-color");
+            delete marked[i].dataset.trec;
+        }
     }
-    fixSwitcher();
-  }
 
-  /* ---------- режимы: переключатель, индикатор, окраска ---------- */
-
-  function modeButtons() {
-    var out = [];
-    var btns = document.querySelectorAll("button");
-    for (var i = 0; i < btns.length; i++) {
-      var t = btns[i].textContent || "";
-      if (/Добавление|Исключение/.test(t)) out.push(btns[i]);
+    /* ---------- Режимы: подсветка выбранных тегов ---------- */
+    function detectMode() {
+        var btns = document.querySelectorAll("button, [role='button'], label");
+        for (var i = 0; i < btns.length; i++) {
+            var t = (btns[i].textContent || "").trim();
+            var cl = (btns[i].className || "");
+            if (/активен/i.test(t) && /исключ/i.test(t)) return "avoid";
+            if (/активен/i.test(t) && /добав/i.test(t)) return "add";
+            if (/исключ/i.test(t) && /active|selected/i.test(cl)) return "avoid";
+            if (/добав/i.test(t) && /active|selected/i.test(cl)) return "add";
+        }
+        return "add";
     }
-    return out;
-  }
-
-  // переключатель режимов не должен вылезать за экран
-  function fixSwitcher() {
-    modeButtons().forEach(function (b) {
-      b.style.setProperty("max-width", "100%", "important");
-      b.style.setProperty("min-width", "0", "important");
-      b.style.setProperty("white-space", "normal", "important");
-      var p = b.parentElement;
-      while (p && p !== document.body) {
-        p.style.setProperty("max-width", "100%", "important");
-        var d = getComputedStyle(p).display;
-        if (d.indexOf("flex") !== -1) p.style.setProperty("flex-wrap", "wrap", "important");
-        p = p.parentElement;
-      }
-    });
-  }
-
-  function colorSwitcher() {
-    modeButtons().forEach(function (b) {
-      var t = b.textContent || "";
-      if (/активен/.test(t)) {
-        var c = /Исключение/.test(t) ? RED : BLUE;
-        b.style.setProperty("background-color", c, "important");
-        b.style.setProperty("color", "#ffffff", "important");
-      } else {
-        b.style.setProperty("background-color", PANEL2, "important");
-        b.style.setProperty("color", TEXT, "important");
-      }
-    });
-  }
-
-  function updateModeBar() {
-    var bar = document.getElementById("tt-modebar");
-    if (!bar) {
-      bar = document.createElement("div");
-      bar.id = "tt-modebar";
-      bar.setAttribute("data-tt-ui", "1");
-      document.body.appendChild(bar);
+    function paintMode() {
+        var mode = detectMode();
+        bar.className = mode === "avoid" ? "mode-avoid" : "mode-add";
+        /* чипы в панелях */
+        var panels = document.querySelectorAll("[class*='selected'], [id*='selected'], [id*='avoid'], [class*='avoid']");
+        for (var i = 0; i < panels.length; i++) {
+            var p = panels[i];
+            var isAvoid = /avoid/i.test(p.id) || /avoid/i.test(p.className) ||
+                          /исключ/i.test((p.querySelector("b, strong, h1, h2, h3, h4, .title") || {}).textContent || "");
+            var chips = p.querySelectorAll("[class*='chip' i], [class*='tag' i][class*='pill' i], .selected-tag");
+            for (var k = 0; k < chips.length; k++) {
+                chips[k].classList.toggle("chip-avoid", isAvoid);
+                chips[k].classList.toggle("chip-selected", !isAvoid);
+            }
+        }
     }
-    var mode = null;
-    modeButtons().forEach(function (b) {
-      var t = b.textContent || "";
-      if (/активен/.test(t)) mode = /Исключение/.test(t) ? "avoid" : "add";
-    });
-    bar.style.background = mode === "avoid" ? RED : BLUE;
-  }
 
-  /* ---------- кнопка темы ---------- */
-
-  var btn = null;
-  function ensureBtn() {
-    btn = document.getElementById("tt-theme-btn");
-    if (!btn) {
-      btn = document.createElement("button");
-      btn.id = "tt-theme-btn";
-      btn.setAttribute("data-tt-ui", "1");
-      btn.style.cssText =
-        "position:fixed;top:14px;right:14px;z-index:99999;" +
-        "width:40px;height:40px;border-radius:50%;" +
-        "border:1px solid " + BORDER + ";background:" + PANEL2 + ";" +
-        "color:#fff;font-size:18px;line-height:1;padding:0;cursor:pointer;";
-      btn.addEventListener("click", function () { setMode(!dark); });
-      document.body.appendChild(btn);
+    /* ---------- Наблюдатель: перекраска при обновлении DOM ---------- */
+    var pending = null;
+    function queueRecolor() {
+        if (pending) return;
+        pending = requestAnimationFrame(function () {
+            pending = null;
+            if (document.documentElement.dataset.theme === "dark") darkenAll();
+            paintMode();
+        });
     }
-    btn.textContent = dark ? "\u2600\uFE0F" : "\uD83C\uDF19"; // ☀️ / 🌙
-    btn.title = dark ? "Светлая тема" : "Тёмная тема";
-  }
+    var obs = new MutationObserver(queueRecolor);
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
 
-  /* ---------- вкл/выкл ---------- */
+    /* ---------- Применение темы ---------- */
+    function setTheme(t) {
+        document.documentElement.dataset.theme = t;
+        try { localStorage.setItem(KEY, t); } catch (e) {}
+        btn.textContent = t === "dark" ? "☀️" : "🌙";
+        if (t === "dark") darkenAll(); else resetAll();
+    }
 
-  function cleanupLight() {
-    document.querySelectorAll("[data-tt-scan]").forEach(function (el) {
-      el.style.removeProperty("background-color");
-      el.style.removeProperty("color");
-      ["top", "right", "bottom", "left"].forEach(function (s) {
-        el.style.removeProperty("border-" + s + "-color");
-      });
-      delete el.dataset.ttScan;
-    });
-    colorSwitcher();
-    updateModeBar();
-  }
-
-  function setMode(d) {
-    dark = d;
-    document.documentElement.classList.toggle("theme-dark", d);
-    if (d) { scanAll(); } else { cleanupLight(); }
-    updateModeBar();
-    colorSwitcher();
-    ensureBtn();
-    try { localStorage.setItem(KEY, d ? "dark" : "light"); } catch (e) {}
-  }
-
-  /* ---------- наблюдатель: перекрашивать новые элементы ---------- */
-
-  var timer = null;
-  function schedule() {
-    if (!dark) return;
-    clearTimeout(timer);
-    timer = setTimeout(function () {
-      scanAll(); updateModeBar(); colorSwitcher();
-    }, 200);
-  }
-
-  function init() {
-    document.documentElement.classList.toggle("theme-dark", dark);
-    ensureBtn();
-    scanAll(); updateModeBar(); colorSwitcher();
-    // страховочные повторы после рендера каталога и шторки
-    setTimeout(schedule, 500);
-    setTimeout(schedule, 1500);
-    var mo = new MutationObserver(schedule);
-    mo.observe(document.documentElement, { childList: true, subtree: true });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+    /* ---------- Старт ---------- */
+    function init() {
+        document.head.appendChild(document.createElement("style"));
+        document.body.appendChild(bar);
+        document.body.appendChild(btn);
+        var saved = "dark";
+        try { saved = localStorage.getItem(KEY) || "dark"; } catch (e) {}
+        setTheme(saved);
+        paintMode();
+    }
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+    } else {
+        init();
+    }
 })();
