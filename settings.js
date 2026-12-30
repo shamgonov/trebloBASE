@@ -196,7 +196,6 @@
     });
   }
   Array.prototype.forEach.call(wrap.querySelectorAll(".stt-tab"), function (r) {
-  Array.prototype.forEach.call(wrap.querySelectorAll(".stt-tab"), function (r) {
         var n = r.getAttribute("data-name");
         order.push(n);
         if (!r.querySelector(".stt-vis").checked) hidden.push(n);
