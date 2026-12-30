@@ -1,4 +1,4 @@
-﻿# tags.ps1 — конструктор библиотеки тегов Treblo (меню в консоли)
+# tags.ps1 — конструктор библиотеки тегов Treblo (меню в консоли)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 if (-not $root) { $root = (Get-Location).Path }
@@ -189,8 +189,19 @@ while ($true) {
   Write-Host ' 8) Перенести тег в другую подветку'
   Write-Host ' 9) Список тегов без описания -> missing_desc.txt'
   Write-Host '10) Залить изменения на GitHub'
-  Write-Host ' 0) Выход'
+  Write-Host '11) Открыть выгрузку в Excel (tags_exchange.csv)'
+Write-Host ' 0) Выход'
   $c = Read-Host 'Выбери пункт'
+if ($c -eq '11') {
+  $csvFile = Join-Path $PSScriptRoot 'tags_exchange.csv'
+  if (Test-Path $csvFile) {
+    Write-Host "Открываю выгрузку в программе по умолчанию (Excel)..."
+    Start-Process $csvFile
+  } else {
+    Write-Host "tags_exchange.csv не найден — сначала сделай экспорт (export.bat)" -ForegroundColor Yellow
+  }
+  continue
+}
 
   switch ($c) {
     '1' {
