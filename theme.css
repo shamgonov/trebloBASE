@@ -1,244 +1,188 @@
 /* ============================================================
-   ТЕМА «ЯНТАРЬ» — слой поверх основного стиля.
-   Тёмная тема по умолчанию (html[data-theme="dark"]),
-   светлая — оригинальные стили без правок.
-   Подключать ПОСЛЕ style.css.
+   ТЕМА «ЯНТАРЬ» — только перекраска цветов.
+   Вёрстку, размеры и мобильный адаптив из style.css НЕ трогаем.
+   Светлая тема = оригинальные стили без правок.
+   Тёмная тема включается атрибутом html[data-theme="dark"].
    ============================================================ */
 
-/* ---------- ТЁМНАЯ ТЕМА: база ---------- */
-html[data-theme="dark"] body {
-    background: #14151b !important;
-    color: #e8e6e3 !important;
-}
+/* --- тонкие скроллбары в тёмной теме --- */
+html[data-theme="dark"] ::-webkit-scrollbar { width: 8px; height: 8px; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #3a4050; border-radius: 4px; }
+html[data-theme="dark"] ::-webkit-scrollbar-track { background: transparent; }
 
-/* Фон страницы без прокрутки по горизонтали */
 html[data-theme="dark"] {
-    overflow-x: hidden;
-}
-html[data-theme="dark"] body {
-    overflow-x: hidden;
-    max-width: 100vw;
-}
-
-/* ---------- ПАНЕЛИ И КАРТОЧКИ ----------
-   Покрываем карточки тегов, панели, блоки каталога.
-   Атрибутные селекторы ловят любые вариации классов. */
-html[data-theme="dark"] .tag-card,
-html[data-theme="dark"] .tag-card:not(.selected):not(.active),
-html[data-theme="dark"] [class*="tag-card"],
-html[data-theme="dark"] [class*="tag-item"],
-html[data-theme="dark"] [class*="tagRow"],
-html[data-theme="dark"] [class*="tag-card" i],
-html[data-theme="dark"] [class*="card" i],
-html[data-theme="dark"] [class*="panel" i],
-html[data-theme="dark"] [class*="block" i],
-html[data-theme="dark"] [class*="section" i],
-html[data-theme="dark"] [class*="container" i],
-html[data-theme="dark"] [class*="wrapper" i],
-html[data-theme="dark"] [class*="box" i],
-html[data-theme="dark"] [class*="group" i],
-html[data-theme="dark"] [class*="list" i] {
-    background: #1e212b !important;
-    border-color: #2c3140 !important;
-    color: #e8e6e3 !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,.35) !important;
+  --y-bg: #14151b;
+  --y-surface: #1e212b;
+  --y-surface2: #262b38;
+  --y-border: #2e3344;
+  --y-text: #e8eaf2;
+  --y-muted: #9aa3b5;
+  --y-amber: #f0a63c;
+  --y-blue: #4f6ef7;
+  --y-blue-soft: rgba(79,110,247,.22);
+  --y-red: #e05252;
+  --y-red-soft: rgba(224,82,82,.22);
 }
 
-/* Текст внутри карточек и панелей */
-html[data-theme="dark"] [class*="card" i],
-html[data-theme="dark"] [class*="panel" i],
-html[data-theme="dark"] [class*="tag-item"] {
-    color: #e8e6e3 !important;
+/* ---------- каркас ---------- */
+html[data-theme="dark"] body { background: var(--y-bg); color: var(--y-text); }
+html[data-theme="dark"] header { background: var(--y-surface); border-bottom-color: var(--y-border); }
+html[data-theme="dark"] header h1 { color: var(--y-text); }
+html[data-theme="dark"] header p { color: var(--y-muted); }
+
+/* ---------- поля ввода и селекты ---------- */
+html[data-theme="dark"] #search,
+html[data-theme="dark"] .presets-bar select,
+html[data-theme="dark"] .mob-presets-menu select,
+html[data-theme="dark"] .dr-select {
+  background: var(--y-surface2);
+  color: var(--y-text);
+  border-color: var(--y-border);
+}
+html[data-theme="dark"] #search::placeholder { color: var(--y-muted); }
+
+/* ---------- кнопки ---------- */
+html[data-theme="dark"] .btn:disabled { background: #3a4050; color: #8a92a8; }
+html[data-theme="dark"] .btn.ghost,
+html[data-theme="dark"] .mp-save,
+html[data-theme="dark"] .mp-load {
+  background: var(--y-surface2);
+  color: var(--y-text);
+  border-color: var(--y-border);
+}
+html[data-theme="dark"] .btn.ghost:not(:disabled):hover { border-color: var(--y-amber); color: var(--y-amber); }
+html[data-theme="dark"] .mp-save:active,
+html[data-theme="dark"] .mp-load:active { border-color: var(--y-amber); }
+
+html[data-theme="dark"] .btn.ghost-red {
+  background: #2b1f22;
+  color: #ff9d9d;
+  border-color: #5a3038;
+}
+html[data-theme="dark"] .btn.ghost-red:not(:disabled):hover { border-color: var(--y-red); color: #ffb3b3; }
+
+html[data-theme="dark"] .mp-toggle { background: var(--y-blue); color: #fff; }
+html[data-theme="dark"] .mob-presets-menu { background: var(--y-surface); border-color: var(--y-border); }
+
+/* ---------- переключатель режима ---------- */
+html[data-theme="dark"] .mode-seg { background: var(--y-surface2); color: var(--y-text); }
+html[data-theme="dark"] .mode-seg.mode-on { background: var(--y-blue); color: #fff; }
+html[data-theme="dark"] .mode-seg.mode-on-av { background: var(--y-red); color: #fff; }
+
+/* ---------- вкладки ---------- */
+html[data-theme="dark"] .tab-btn { background: var(--y-surface); color: var(--y-text); border-color: var(--y-border); }
+html[data-theme="dark"] .tab-btn:hover { border-color: var(--y-amber); }
+html[data-theme="dark"] .tab-btn.active { background: var(--y-amber); color: #1a1408; border-color: var(--y-amber); }
+html[data-theme="dark"] .tabs-hint { color: var(--y-muted); }
+
+/* цветные точки вкладок (вставляет theme.js) */
+.tab-dot {
+  display: inline-block; width: 8px; height: 8px;
+  border-radius: 50%; margin-right: 6px; vertical-align: 1px;
 }
 
-/* Подписи/второстепенный текст внутри карточек */
-html[data-theme="dark"] [class*="card" i] small,
-html[data-theme="dark"] [class*="card" i] .muted,
-html[data-theme="dark"] [class*="tag-card"] .sub,
-html[data-theme="dark"] [class*="tag-card"] .path,
-html[data-theme="dark"] [class*="tag-item"] small,
-html[data-theme="dark"] small,
-html[data-theme="dark"] .muted,
-html[data-theme="dark"] .hint,
-html[data-theme="dark"] .subtitle {
-    color: #9aa0a6 !important;
+/* ---------- каталог: дерево, карточки, список, плитки ---------- */
+html[data-theme="dark"] #treePanel { background: var(--y-surface); border-color: var(--y-border); }
+html[data-theme="dark"] .node-head { background: var(--y-surface2); border-color: var(--y-border); color: var(--y-text); }
+html[data-theme="dark"] .node-head:hover { background: #2f3546; }
+html[data-theme="dark"] .node-body { border-left-color: #3a415a; }
+
+html[data-theme="dark"] .card {
+  background: var(--y-surface2);
+  border-color: var(--y-border);
+  color: var(--y-text);
+}
+html[data-theme="dark"] .card:hover { border-color: var(--y-amber); background: #2f3546; }
+html[data-theme="dark"] .card.selected { background: var(--y-blue-soft); border-color: var(--y-blue); color: #cdd8ff; }
+html[data-theme="dark"] .card.avoid { background: var(--y-red-soft); border-color: var(--y-red); color: #ffc9c9; }
+
+html[data-theme="dark"] .list-group-head { color: var(--y-amber); }
+html[data-theme="dark"] .list-row { color: var(--y-text); border-bottom-color: var(--y-border); }
+html[data-theme="dark"] .list-row:hover { background: var(--y-surface2); }
+html[data-theme="dark"] .list-row .list-path { color: var(--y-muted); }
+html[data-theme="dark"] .list-row.selected { background: var(--y-blue-soft); }
+html[data-theme="dark"] .list-row.avoid { background: var(--y-red-soft); color: #ffc9c9; }
+
+html[data-theme="dark"] .tile { background: var(--y-surface2); border-color: var(--y-border); }
+html[data-theme="dark"] .tile:hover { border-color: var(--y-amber); background: #2f3546; }
+html[data-theme="dark"] .tile .tile-name { color: var(--y-text); }
+html[data-theme="dark"] .tile .tile-path { color: var(--y-muted); }
+html[data-theme="dark"] .tile.selected { background: var(--y-blue-soft); border-color: var(--y-blue); }
+html[data-theme="dark"] .tile.avoid { background: var(--y-red-soft); border-color: var(--y-red); color: #ffc9c9; }
+
+/* ---------- чипы в панелях ---------- */
+html[data-theme="dark"] .chip-list { color: var(--y-muted); }
+html[data-theme="dark"] .tag-chip { background: var(--y-blue-soft); border-color: #3d518f; color: #c3d0ff; }
+html[data-theme="dark"] .tag-chip.avoid-chip { background: var(--y-red-soft); border-color: #8f3d3d; color: #ffc9c9; }
+html[data-theme="dark"] .chip-x { color: var(--y-muted); }
+html[data-theme="dark"] .chip-x:hover { background: var(--y-surface2); color: #ff8080; }
+
+/* ---------- панели Выбрано / Исключить / Детали ---------- */
+html[data-theme="dark"] .panel { background: var(--y-surface); border-color: var(--y-border); }
+html[data-theme="dark"] .panel-blue { border-left-color: var(--y-blue); }
+html[data-theme="dark"] .panel-red { background: var(--y-surface); border-color: var(--y-border); border-left-color: var(--y-red); }
+html[data-theme="dark"] .panel-mid { background: var(--y-surface); border-color: var(--y-border); border-left-color: #8b93c9; }
+html[data-theme="dark"] .panel-blue .panel-title { color: #aab8ff; }
+html[data-theme="dark"] .panel-red .panel-title { color: #ff9d9d; }
+html[data-theme="dark"] .panel-mid .panel-title { color: #b9c0e8; }
+
+html[data-theme="dark"] .details { background: var(--y-surface); border-color: var(--y-border); }
+html[data-theme="dark"] .details h3 { color: var(--y-text); }
+html[data-theme="dark"] .details p { color: var(--y-text); }
+html[data-theme="dark"] #tagNote { color: var(--y-muted); }
+
+/* ---------- тулбар ---------- */
+html[data-theme="dark"] .icon-btn { background: var(--y-surface2); border-color: var(--y-border); color: var(--y-text); }
+html[data-theme="dark"] .icon-btn.active { background: var(--y-amber); border-color: var(--y-amber); color: #1a1408; }
+html[data-theme="dark"] .toolbar-sep { background: var(--y-border); }
+html[data-theme="dark"] #foundCount { color: var(--y-amber); }
+
+/* ---------- нижняя панель (drawer) ---------- */
+html[data-theme="dark"] .dr-panel { background: var(--y-bg); }
+html[data-theme="dark"] .dr-head { background: var(--y-surface); border-bottom-color: var(--y-border); }
+html[data-theme="dark"] .dr-title { color: var(--y-text); }
+html[data-theme="dark"] .dr-close { background: var(--y-surface2); color: var(--y-text); }
+html[data-theme="dark"] .dr-grab { background: var(--y-border); }
+html[data-theme="dark"] .dr-nav { background: var(--y-surface); border-bottom-color: var(--y-border); }
+html[data-theme="dark"] .dr-nav-btn { background: var(--y-surface2); border-color: var(--y-border); color: var(--y-text); }
+html[data-theme="dark"] .dr-nav-btn:active { border-color: var(--y-amber); background: #2f3546; }
+html[data-theme="dark"] .dr-nav-av { color: #ffb3b3; border-color: #5a3038; }
+
+/* ---------- модальные окна (modal.css) ---------- */
+html[data-theme="dark"] .tm-modal { background: var(--y-surface); }
+html[data-theme="dark"] .tm-head { border-bottom-color: var(--y-border); }
+html[data-theme="dark"] .tm-blue .tm-head { background: rgba(79,110,247,.12); border-bottom-color: var(--y-blue); }
+html[data-theme="dark"] .tm-red .tm-head { background: rgba(224,82,82,.12); border-bottom-color: var(--y-red); }
+html[data-theme="dark"] .tm-title { color: var(--y-text); }
+html[data-theme="dark"] .tm-blue .tm-title { color: #aab8ff; }
+html[data-theme="dark"] .tm-red .tm-title { color: #ff9d9d; }
+html[data-theme="dark"] .tm-body { color: var(--y-text); }
+html[data-theme="dark"] .tm-empty, html[data-theme="dark"] .tm-count { color: var(--y-muted); }
+html[data-theme="dark"] .tm-row { border-bottom-color: var(--y-border); }
+html[data-theme="dark"] .tm-row .tm-name { color: var(--y-text); }
+html[data-theme="dark"] .tm-blue .tm-row .tm-name { color: #aab8ff; }
+html[data-theme="dark"] .tm-red .tm-row .tm-name { color: #ff9d9d; }
+html[data-theme="dark"] .tm-path { color: var(--y-muted); }
+html[data-theme="dark"] .tm-note { color: var(--y-muted); }
+html[data-theme="dark"] .tm-foot { border-top-color: var(--y-border); }
+
+/* ---------- кнопка темы ---------- */
+#trebloThemeBtn {
+  position: fixed; top: 10px; right: 10px; z-index: 1200;
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid #c9c9d4; background: #fff;
+  font-size: 18px; line-height: 1; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+html[data-theme="dark"] #trebloThemeBtn {
+  background: var(--y-surface2); border-color: var(--y-border);
+  color: var(--y-text); box-shadow: none;
 }
 
-/* Заголовки — светлые */
-html[data-theme="dark"] h1,
-html[data-theme="dark"] h2,
-html[data-theme="dark"] h3,
-html[data-theme="dark"] h4 {
-    color: #f4f2ee !important;
+/* ---------- индикатор режима (полоска сверху) ---------- */
+#trebloModeStrip {
+  position: fixed; top: 0; left: 0; right: 0; height: 4px;
+  z-index: 1300; background: var(--y-blue, #4f6ef7);
+  transition: background .2s; pointer-events: none;
 }
-
-/* ---------- ШАПКА ---------- */
-html[data-theme="dark"] header,
-html[data-theme="dark"] .header,
-html[data-theme="dark"] [class*="header" i],
-html[data-theme="dark"] [class*="topbar" i],
-html[data-theme="dark"] [class*="toolbar" i] {
-    background: #1a1c25 !important;
-    color: #f4f2ee !important;
-    border-color: #2c3140 !important;
-}
-html[data-theme="dark"] header *,
-html[data-theme="dark"] [class*="header" i] * {
-    color: #f4f2ee;
-}
-
-/* ---------- КНОПКИ ---------- */
-html[data-theme="dark"] button,
-html[data-theme="dark"] [role="button"],
-html[data-theme="dark"] .btn,
-html[data-theme="dark"] [class*="btn" i],
-html[data-theme="dark"] [class*="button" i] {
-    background: #262a37 !important;
-    color: #e8e6e3 !important;
-    border-color: #3a4053 !important;
-}
-html[data-theme="dark"] button:hover,
-html[data-theme="dark"] .btn:hover {
-    background: #32384a !important;
-}
-
-/* Первичные кнопки (Найти, Копировать и т. п.) — янтарь/акцент */
-html[data-theme="dark"] button.primary,
-html[data-theme="dark"] [class*="primary" i],
-html[data-theme="dark"] button[class*="search" i],
-html[data-theme="dark"] button[class*="copy" i],
-html[data-theme="dark"] button[class*="save" i],
-html[data-theme="dark"] button[class*="load" i] {
-    background: #f59e0b !important;
-    color: #14151b !important;
-    border-color: #f59e0b !important;
-    font-weight: 600;
-}
-
-/* ---------- ПОЛЯ ВВОДА ---------- */
-html[data-theme="dark"] input,
-html[data-theme="dark"] textarea,
-html[data-theme="dark"] select {
-    background: #1e212b !important;
-    color: #e8e6e3 !important;
-    border-color: #3a4053 !important;
-}
-html[data-theme="dark"] input::placeholder,
-html[data-theme="dark"] textarea::placeholder {
-    color: #6b7280 !important;
-}
-html[data-theme="dark"] input:focus,
-html[data-theme="dark"] textarea:focus,
-html[data-theme="dark"] select:focus {
-    outline: 2px solid #f59e0b;
-    outline-offset: -1px;
-}
-
-/* ---------- ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМОВ ----------
-   Активный «Добавление» — синий, активное «Исключение» — красный.
-   Неактивная сторона — тёмная плашка со СВЕТЛОЙ надписью. */
-html[data-theme="dark"] [class*="mode" i],
-html[data-theme="dark"] [class*="toggle" i],
-html[data-theme="dark"] [class*="segment" i] {
-    background: #1e212b !important;
-    border-color: #3a4053 !important;
-}
-html[data-theme="dark"] [class*="mode" i] button,
-html[data-theme="dark"] [class*="toggle" i] button,
-html[data-theme="dark"] [class*="segment" i] button {
-    background: #262a37 !important;
-    color: #e8e6e3 !important;
-}
-
-/* ---------- ВКЛАДКИ КАТЕГОРИЙ ---------- */
-html[data-theme="dark"] [class*="tab" i],
-html[data-theme="dark"] [class*="chip" i],
-html[data-theme="dark"] [class*="pill" i] {
-    background: #1e212b !important;
-    color: #e8e6e3 !important;
-    border-color: #3a4053 !important;
-}
-html[data-theme="dark"] [class*="tab" i].active,
-html[data-theme="dark"] [class*="tab" i][aria-selected="true"],
-html[data-theme="dark"] [class*="tab" i].selected {
-    background: #f59e0b !important;
-    color: #14151b !important;
-    border-color: #f59e0b !important;
-}
-
-/* ---------- ЧИПЫ ВЫБРАННЫХ ТЕГОВ ----------
-   «Выбрано» — синие, «Исключить» — красные (в обеих темах). */
-.chip-selected, [class*="chip" i].selected-add {
-    background: #3b5bfd !important;
-    color: #fff !important;
-    border-color: #3b5bfd !important;
-}
-.chip-avoid, [class*="chip" i].selected-avoid {
-    background: #e5484d !important;
-    color: #fff !important;
-    border-color: #e5484d !important;
-}
-html[data-theme="dark"] [class*="chip" i],
-html[data-theme="dark"] [class*="tag" i][class*="badge" i] {
-    background: #262a37;
-    color: #e8e6e3;
-    border-color: #3a4053;
-}
-
-/* ---------- ШТОРКА / DRAWER ---------- */
-html[data-theme="dark"] [class*="drawer" i],
-html[data-theme="dark"] [class*="sheet" i],
-html[data-theme="dark"] [class*="tray" i],
-html[data-theme="dark"] [class*="overlay" i],
-html[data-theme="dark"] [class*="modal" i],
-html[data-theme="dark"] dialog {
-    background: #1a1c25 !important;
-    color: #e8e6e3 !important;
-    border-color: #2c3140 !important;
-}
-
-/* ---------- КНОПКА ТЕМЫ ---------- */
-#theme-toggle-btn {
-    position: fixed !important;
-    top: 12px !important;
-    right: 12px !important;
-    z-index: 99999 !important;
-    width: 40px !important;
-    height: 40px !important;
-    border-radius: 50% !important;
-    border: 1px solid rgba(255,255,255,.25) !important;
-    background: rgba(30,33,43,.85) !important;
-    color: #fff !important;
-    font-size: 18px !important;
-    line-height: 1 !important;
-    cursor: pointer !important;
-    padding: 0 !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,.4) !important;
-    backdrop-filter: blur(4px);
-}
-
-/* ---------- ПОЛОСКА-ИНДИКАТОР РЕЖИМА ---------- */
-#mode-indicator-bar {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%;
-    height: 4px;
-    z-index: 99998;
-    transition: background .2s;
-    pointer-events: none;
-}
-#mode-indicator-bar.mode-add    { background: #3b5bfd; }
-#mode-indicator-bar.mode-avoid  { background: #e5484d; }
-
-/* ---------- СКРОЛЛБАРЫ ---------- */
-html[data-theme="dark"] * {
-    scrollbar-width: thin;
-    scrollbar-color: #3a4053 transparent;
-}
-html[data-theme="dark"] *::-webkit-scrollbar { width: 6px; height: 6px; }
-html[data-theme="dark"] *::-webkit-scrollbar-thumb { background: #3a4053; border-radius: 3px; }
-
-/* ---------- ССЫЛКИ ---------- */
-html[data-theme="dark"] a {
-    color: #fbbf24 !important;
-}
+#trebloModeStrip.avoid { background: #e05252; }
