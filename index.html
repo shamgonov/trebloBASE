@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Treble Tag Explorer</title>
+  <title>Treblo Tag Explorer by ПараТел</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="search.css">
@@ -14,7 +14,7 @@
 <body>
   <header>
     <div class="header-top">
-      <h1>Treble Tag Explorer</h1>
+      <h1>Treblo Tag Explorer <span class="byline">by ПараТел</span></h1>
       <p>Полный каталог тегов Treblo: ветки, подветки, темп и BPM</p>
     </div>
 
@@ -31,6 +31,23 @@
       <button id="shareCopyBtn" class="btn small ghost">Поделиться</button>
       <button id="sharePasteBtn" class="btn small ghost">Вставить</button>
       <input id="presetFile" type="file" accept=".json,application/json" style="display:none">
+    </div>
+
+    <div class="pm-row">
+      <button id="presetsToggle" class="btn small pm-toggle" type="button">Подборки ▾</button>
+      <button id="pmSave" class="btn small pm-quick" type="button">Сохранить</button>
+      <button id="pmLoad" class="btn small pm-quick" type="button">Загрузить</button>
+    </div>
+    <div id="presetsMenu" class="presets-menu" hidden>
+      <select id="presetSelectM"></select>
+      <div class="pm-grid">
+        <button id="pmLoad2" class="btn small ghost" type="button">Загрузить</button>
+        <button id="pmDelete" class="btn small ghost" type="button">Удалить</button>
+        <button id="pmExport" class="btn small ghost" type="button">Экспорт</button>
+        <button id="pmImport" class="btn small ghost" type="button">Импорт</button>
+        <button id="pmShare" class="btn small ghost" type="button">Поделиться</button>
+        <button id="pmPaste" class="btn small ghost" type="button">Вставить</button>
+      </div>
     </div>
   </header>
 
@@ -57,7 +74,7 @@
     </div>
 
     <aside class="sidebar">
-      <div class="details" id="tagDetails">
+      <div class="details" id="tagDetailsPanel">
         <h3>Детали тега</h3>
         <p id="tagDesc">Выберите тег, чтобы увидеть описание</p>
         <p id="tagNote"></p>
@@ -85,7 +102,31 @@
     </aside>
   </div>
 
+  <div id="tray" class="tray" hidden>
+    <button id="trayToggle" class="tray-toggle" type="button"><span id="trayLabel">☰ Панели</span></button>
+    <div id="traySheet" class="tray-sheet" hidden>
+      <div class="tray-nav">
+        <button id="trayCat" class="tray-btn" type="button">↑ Каталог</button>
+        <button id="trayDetails" class="tray-btn" type="button">Детали тега</button>
+        <button id="traySel" class="tray-btn tray-btn-blue" type="button">Выбрано: 0</button>
+        <button id="trayAv" class="tray-btn tray-btn-red" type="button">Исключить: 0</button>
+      </div>
+      <div class="tray-presets">
+        <div class="tray-label">Подборки</div>
+        <select id="presetSelectT"></select>
+        <div class="pm-grid">
+          <button id="trayLoad" class="btn small ghost" type="button">Загрузить</button>
+          <button id="traySave" class="btn small ghost" type="button">Сохранить</button>
+        </div>
+      </div>
+      <div class="tray-foot">
+        <button id="trayCopy" class="btn small" type="button">Копировать всё</button>
+        <button id="trayClose" class="btn small ghost" type="button">× Свернуть</button>
+      </div>
+    </div>
+  </div>
+
   <script src="descriptions.js"></script>
-<script src="app.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

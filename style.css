@@ -11,6 +11,7 @@ body {
 
 header { flex-shrink: 0; padding: 10px 20px 12px; background: #fff; border-bottom: 1px solid #e5e7eb; }
 header h1 { margin: 0; font-size: 22px; }
+header .byline { font-size: 15px; color: #6b7280; font-weight: 600; margin-left: 4px; white-space: nowrap; }
 header p { margin: 3px 0 10px; color: #6b7280; font-size: 13px; }
 
 .controls, .found-row, .presets-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -19,8 +20,6 @@ header p { margin: 3px 0 10px; color: #6b7280; font-size: 13px; }
 .presets-bar select { padding: 6px 10px; border: 1px solid #c9c9d4; border-radius: 8px; font: inherit; max-width: 260px; }
 
 #search { padding: 7px 12px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 14px; width: 300px; }
-
-.presets-menu-btn { display: none; }
 
 .btn { background: #3b82f6; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
 .btn.small { padding: 7px 14px; font-size: 13px; }
@@ -132,71 +131,83 @@ header p { margin: 3px 0 10px; color: #6b7280; font-size: 13px; }
   pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.4);
 }
 
-/* ================== МОБИЛЬНЫЙ АДАПТИВ ================== */
-@media (max-width: 900px) {
-  html { -webkit-text-size-adjust: 100%; }
-  body { overflow: auto; height: auto; min-height: 100%; }
+/* --- мобильные блоки: на десктопе скрыты --- */
+.pm-row, .presets-menu, .tray { display: none; }
 
+/* ================= МОБИЛЬНЫЙ АДАПТИВ ================= */
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  body { overflow: visible; }
+
+  /* шапка прокручивается вместе со страницей */
   header { padding: 8px 12px 10px; }
   header h1 { font-size: 20px; }
+  header .byline { font-size: 14px; }
+  header p { font-size: 12px; margin: 2px 0 8px; }
 
-  /* --- шапка: кнопки подборок прячутся в меню --- */
-  .presets-menu-btn { display: flex; width: 100%; justify-content: center; padding: 10px 14px; font-size: 14px; margin-top: 8px; }
+  /* ряд: Подборки / Сохранить / Загрузить */
   .presets-bar { display: none; }
-  .presets-bar.open { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .presets-bar.open .panel-title { grid-column: 1 / -1; }
-  .presets-bar.open select { grid-column: 1 / -1; max-width: none; width: 100%; }
-  .presets-bar.open .presets-sep { display: none; }
-  .presets-bar.open .btn { width: 100%; padding: 10px 8px; font-size: 14px; }
+  .pm-row { display: flex; gap: 8px; margin-top: 6px; }
+  .pm-row .btn { flex: 1; padding: 11px 8px; font-size: 14px; }
 
-  /* --- раскладка: одна колонка --- */
+  /* меню подборок */
+  .presets-menu { display: block; margin-top: 8px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+  .presets-menu[hidden] { display: none; }
+  .presets-menu select { width: 100%; padding: 11px 12px; font-size: 16px; border: 1px solid #c9c9d4; border-radius: 8px; background: #fff; }
+  .pm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .pm-grid .btn { padding: 11px 8px; font-size: 14px; }
+
+  /* одна колонка, страница скроллится целиком */
   .layout { display: block; padding: 10px 12px 96px; }
   #treePanel { overflow: visible; padding: 10px; }
   .sidebar { overflow: visible; }
-  #treePanel, #tagDetails, .panel { scroll-margin-top: 64px; }
 
-  /* --- переключатель режима --- */
+  /* поиск липнет к верху экрана */
+  #treePanel .ts-bar { position: sticky; top: 6px; z-index: 600; background: #fff; padding: 4px 0 8px; }
+
+  /* переключатель режима на всю ширину */
   #modeSwitch { width: 100%; }
-  .mode-seg { flex: 1; padding: 12px 8px; font-size: 15px; text-align: center; }
+  .mode-seg { flex: 1; padding: 12px 8px; font-size: 14px; text-align: center; }
 
-  /* --- тулбар --- */
-  .icon-btn { min-width: 44px; height: 44px; font-size: 18px; }
-  .icon-btn.wide { font-size: 14px; padding: 0 14px; }
+  /* тулбар под палец */
+  .icon-btn { min-width: 40px; height: 40px; font-size: 16px; }
 
-  /* --- вкладки одной лентой --- */
-  .tabs-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: none; }
+  /* вкладки — одна лента со скроллом вбок */
+  .tabs-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: none; margin: 8px 0; }
   .tabs-bar::-webkit-scrollbar { display: none; }
-  .tab-btn { flex: 0 0 auto; padding: 10px 18px; font-size: 15px; }
+  .tab-btn { flex: 0 0 auto; padding: 10px 16px; font-size: 14px; }
 
-  /* --- карточки тегов --- */
-  .card { font-size: 14px; padding: 7px 12px; margin: 4px; }
+  /* теги и дерево крупнее */
   .node-head { padding: 10px 12px; font-size: 15px; }
-  .sub-head { font-size: 14px; }
-  .list-row { padding: 10px; font-size: 15px; }
+  .card { padding: 8px 12px; font-size: 14px; margin: 4px 6px 4px 0; }
 
-  /* --- плитки в две колонки --- */
+  /* плитки в две колонки */
   .tiles-grid { grid-template-columns: repeat(2, 1fr); }
-  .tile { padding: 10px 12px; }
+  .tile { padding: 10px; }
   .tile .tile-name { font-size: 14px; }
 
-  /* --- панели и чипы --- */
-  .tag-chip { font-size: 14px; padding: 6px 8px 6px 12px; }
-  .chip-x { font-size: 16px; padding: 4px 6px; }
-  .btn.small { padding: 10px 14px; font-size: 14px; }
-  .panel-btns .btn { flex: 1; }
+  /* чипы и кнопки панелей под палец */
+  .tag-chip { padding: 6px 8px 6px 12px; font-size: 14px; }
+  .chip-x { font-size: 16px; padding: 2px 6px; }
+  .details, .panel { padding: 14px; }
+  .panel-btns .btn { padding: 11px 12px; font-size: 14px; }
 
-  /* --- подсказка по тапу --- */
+  /* тултип не вылезает за экран */
   .tag-tooltip { max-width: calc(100vw - 24px); }
 
-  /* --- трей панелей --- */
-  #trayDock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 800; display: flex; flex-direction: column; align-items: center; pointer-events: none; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
-  #trayDock[hidden] { display: none; }
-  #trayHandle { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border: 1px solid #c9c9d4; background: #fff; border-radius: 999px; font: inherit; font-weight: 600; font-size: 14px; color: #374151; box-shadow: 0 4px 16px rgba(0,0,0,.2); cursor: pointer; }
-  #traySheet { pointer-events: auto; width: calc(100% - 24px); background: #fff; border: 1px solid #d5d5e0; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.25); padding: 10px; }
-  #traySheet[hidden] { display: none; }
+  /* --- трей: свернутая кнопка + шторка --- */
+  .tray { display: flex; flex-direction: column; align-items: center; position: fixed; left: 0; right: 0; bottom: 0; z-index: 800; pointer-events: none; padding-bottom: env(safe-area-inset-bottom); }
+  .tray[hidden] { display: none; }
+  .tray-toggle { pointer-events: auto; background: #26263a; color: #fff; border: 0; border-radius: 999px; padding: 11px 18px; font: inherit; font-weight: 600; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.3); margin-bottom: 10px; }
+  .tray-sheet { pointer-events: auto; width: 100%; background: #fff; border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,.2); padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); }
   .tray-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .tray-nav button { padding: 12px 10px; border: 1px solid #c9c9d4; background: #fff; border-radius: 10px; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
-  .tray-nav button:active { background: #eef1ff; border-color: #4f6ef7; }
-  .tray-actions { display: flex; gap: 8px; margin-top: 8px; }
-  .tray-actions .btn { flex: 1; }
+  .tray-btn { padding: 12px 10px; border: 1px solid #c9c9d4; border-radius: 10px; background: #fff; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+  .tray-btn-blue { border-color: #4f6ef7; color: #2b3a9e; }
+  .tray-btn-red { border-color: #d84a4a; color: #a32626; }
+  .tray-presets { margin-top: 12px; }
+  .tray-label { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+  .tray-presets select { width: 100%; padding: 11px 12px; font-size: 16px; border: 1px solid #c9c9d4; border-radius: 8px; background: #fff; }
+  .tray-presets .pm-grid { margin-top: 8px; }
+  .tray-foot { display: flex; gap: 8px; margin-top: 12px; }
+  .tray-foot .btn { flex: 1; padding: 12px 8px; font-size: 14px; }
 }
