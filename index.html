@@ -19,18 +19,22 @@
     </div>
 
     <div class="presets-bar">
-      <span class="panel-title">Подборки:</span>
-      <select id="presetSelect"></select>
-      <button id="presetLoad" class="btn small ghost">Загрузить</button>
-      <button id="presetSave" class="btn small ghost">Сохранить текущее</button>
-      <button id="presetDelete" class="btn small ghost">Удалить</button>
-      <span class="presets-sep"></span>
-      <button id="presetExport" class="btn small ghost">Экспорт</button>
-      <button id="presetImport" class="btn small ghost">Импорт</button>
-      <span class="presets-sep"></span>
-      <button id="shareCopyBtn" class="btn small ghost">Поделиться</button>
-      <button id="sharePasteBtn" class="btn small ghost">Вставить</button>
-      <input id="presetFile" type="file" accept=".json,application/json" style="display:none">
+      <input type="checkbox" id="presetsToggle" class="presets-toggle-input">
+      <label for="presetsToggle" class="presets-toggle">Подборки</label>
+      <div class="presets-controls">
+        <span class="panel-title">Подборки:</span>
+        <select id="presetSelect"></select>
+        <button id="presetLoad" class="btn small ghost">Загрузить</button>
+        <button id="presetSave" class="btn small ghost">Сохранить текущее</button>
+        <button id="presetDelete" class="btn small ghost">Удалить</button>
+        <span class="presets-sep"></span>
+        <button id="presetExport" class="btn small ghost">Экспорт</button>
+        <button id="presetImport" class="btn small ghost">Импорт</button>
+        <span class="presets-sep"></span>
+        <button id="shareCopyBtn" class="btn small ghost">Поделиться</button>
+        <button id="sharePasteBtn" class="btn small ghost">Вставить</button>
+        <input id="presetFile" type="file" accept=".json,application/json" style="display:none">
+      </div>
     </div>
   </header>
 
@@ -83,12 +87,6 @@
         </div>
       </div>
     </aside>
-  </div>
-
-  <div id="mobileBar" hidden>
-    <button id="mbSel" class="mb-chip mb-blue" type="button">Выбрано: <b id="mbSelCount">0</b></button>
-    <button id="mbAv" class="mb-chip mb-red" type="button">Исключено: <b id="mbAvCount">0</b></button>
-    <button id="mbCopy" class="btn small" type="button">Копировать</button>
   </div>
 
   <script src="descriptions.js"></script>

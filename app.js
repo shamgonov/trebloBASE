@@ -337,7 +337,7 @@ function refreshPanel() {
     $('tagDesc').textContent = 'Выберите тег, чтобы увидеть описание';
     $('tagNote').textContent = '';
   }
-  updateMobileBar();
+  updateActionBar();
 }
 
 /* ---------- Переключатель режима ---------- */
@@ -668,30 +668,50 @@ document.addEventListener('input', function (e) {
   if (e.target && e.target.id === 'tsSearch') applyFilter(e.target.value);
 });
 
-/* ---------- Мобильная панель действий ---------- */
-const MBQ = window.matchMedia('(max-width: 900px)');
-function updateMobileBar() {
-  const bar = document.getElementById('mobileBar');
-  if (!bar) return;
-  bar.hidden = !(MBQ.matches && (selected.length || avoid.length));
-  const sc = document.getElementById('mbSelCount');
-  const ac = document.getElementById('mbAvCount');
-  if (sc) sc.textContent = String(selected.length);
-  if (ac) ac.textContent = String(avoid.length);
-}
-if (MBQ.addEventListener) MBQ.addEventListener('change', updateMobileBar);
-const mbSelBtn = document.getElementById('mbSel');
-const mbAvBtn = document.getElementById('mbAv');
-const mbCopyBtn = document.getElementById('mbCopy');
-if (mbSelBtn) mbSelBtn.onclick = function () {
+/* ---------- Липкая нижняя панель действий (мобильная) ---------- */
+const ab = document.createElement('div');
+ab.className = 'treblo-actionbar';
+const abCounts = el('div', 'ab-counts');
+const abSelC = el('span', 'ab-sel');
+const abAvC = el('span', 'ab-av');
+abCounts.appendChild(abSelC);
+abCounts.appendChild(abAvC);
+const abCopyBtn = el('button', 'btn', 'Копировать');
+ab.appendChild(abCounts);
+ab.appendChild(abCopyBtn);
+document.body.appendChild(ab);
+
+abCounts.addEventListener('click', function () {
   if (window.TrebloModal) window.TrebloModal.showSelected();
-};
-if (mbAvBtn) mbAvBtn.onclick = function () {
+});
+abAvC.addEventListener('click', function () {
   if (window.TrebloModal) window.TrebloModal.showAvoid();
-};
-if (mbCopyBtn) mbCopyBtn.onclick = function () {
-  copyToClipboard(buildShare(), mbCopyBtn);
-};
+});
+abCopyBtn.addEventListener('click', function () {
+  const text = selected.length ? selected.join(', ') : avoid.join(', ');
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(function () {
+    const old = abCopyBtn.textContent;
+    abCopyBtn.textContent = 'Скопировано!';
+    setTimeout(function () { abCopyBtn.textContent = old; }, 1500);
+  });
+});
+
+function updateActionBar() {
+  ab.classList.toggle('ab-visible', selected.length > 0 || avoid.length > 0);
+  abSelC.hidden = selected.length === 0;
+  abSelC.textContent = 'Выбрано: ' + selected.length;
+  abAvC.hidden = avoid.length === 0;
+  abAvC.textContent = 'Исключено: ' + avoid.length;
+}
+
+/* меню подборок закрывается после нажатия любой его кнопки */
+document.addEventListener('click', function (e) {
+  if (e.target.closest && e.target.closest('.presets-controls .btn')) {
+    const t = $('presetsToggle');
+    if (t) t.checked = false;
+  }
+});
 
 load();
 
@@ -717,51 +737,51 @@ async function load() {
     applyExternal(JSON.parse(localStorage.getItem(STORE) || '[]'));
     setView(viewMode);
     refreshPresetsSelect();
-    updateMobileBar();
   } catch (e) {
     console.error(e);
     $('tagDesc').textContent = 'Ошибка загрузки data.json: ' + e.message;
   }
 }
 
-/* ---------- Подсказка: на компе наведение, на телефоне — тап ---------- */
+/* ---------- Подсказка по тегу: наведение на десктопе, тап на телефоне ---------- */
 (function () {
   const tip = document.createElement('div');
   tip.className = 'tag-tooltip';
   tip.hidden = true;
   document.body.appendChild(tip);
 
-  const touch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
-
   function hide() { tip.hidden = true; }
 
-  function show(target) {
-    const desc = window.TAG_DESCRIPTIONS && TAG_DESCRIPTIONS[target.getAttribute('data-tag')];
-    if (!desc) return;
+  function showAt(elx) {
+    const desc = window.TAG_DESCRIPTIONS && TAG_DESCRIPTIONS[elx.getAttribute('data-tag')];
+    if (!desc) { hide(); return; }
     tip.textContent = desc;
     tip.hidden = false;
-    const r = target.getBoundingClientRect();
+    const r = elx.getBoundingClientRect();
     const top = r.top > tip.offsetHeight + 12 ? r.top - tip.offsetHeight - 8 : r.bottom + 8;
     tip.style.top = top + window.scrollY + 'px';
     tip.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.innerWidth - tip.offsetWidth - 8)) + 'px';
   }
+
+  const touch = window.matchMedia('(hover: none)').matches;
 
   if (!touch) {
     document.addEventListener('mouseover', function (e) {
       if (e.target.closest('.chip-x')) { hide(); return; }
       const elx = e.target.closest('[data-tag]');
       if (!elx) { return; }
-      show(elx);
+      showAt(elx);
     });
     document.addEventListener('mouseout', function (e) {
       if (e.target.closest('[data-tag]')) hide();
     });
+    window.addEventListener('scroll', hide, true);
   } else {
     document.addEventListener('click', function (e) {
       if (e.target.closest('.chip-x')) { hide(); return; }
       const elx = e.target.closest('[data-tag]');
-      if (elx) show(elx); else hide();
+      if (!elx) { hide(); return; }
+      showAt(elx);
     });
   }
-  window.addEventListener('scroll', hide, true);
 })();
