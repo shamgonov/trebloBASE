@@ -18,7 +18,7 @@
   }
   function set(s) {
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
-    applyTabs();
+    W.TTX.applyTabs();
   }
 
   function baseName(btn) {
@@ -122,6 +122,11 @@
     resetQ: isEn ? "Reset all settings to defaults?" : "Сбросить все настройки к значениям по умолчанию?"
   };
 
+  function disp(n) {
+    if (n === "favorites") return "\u2605 Избранные";
+    return n;
+  }
+
   function openPanel() {
     var s = get();
     var ex = document.getElementById("ttxSettings");
@@ -157,7 +162,7 @@
       var shown = hiddenNow.indexOf(n) === -1;
       rows += '<div class="stt-tab" data-name="' + n + '">' +
         '<label><input type="checkbox" class="stt-vis"' + (shown ? " checked" : "") + '> ' + L.show + '</label>' +
-        '<span class="stt-tabname">' + n + '</span>' +
+        '<span class="stt-tabname">' + disp(n) + '</span>' +
         '<button type="button" class="stt-up" title="up">↑</button>' +
         '<button type="button" class="stt-dn" title="down">↓</button></div>';
     });
