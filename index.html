@@ -14,39 +14,44 @@
 <body>
   <header>
     <div class="header-top">
-      <h1>Treblo Tag Explorer <span class="byline">by ПараТел</span></h1>
+      <h1>Treblo Tag Explorer by ПараТел</h1>
       <p>Полный каталог тегов Treblo: ветки, подветки, темп и BPM</p>
     </div>
 
-    <div class="presets-bar">
-      <span class="panel-title">Подборки:</span>
-      <select id="presetSelect"></select>
-      <button id="presetLoad" class="btn small ghost">Загрузить</button>
-      <button id="presetSave" class="btn small ghost">Сохранить текущее</button>
-      <button id="presetDelete" class="btn small ghost">Удалить</button>
-      <span class="presets-sep"></span>
-      <button id="presetExport" class="btn small ghost">Экспорт</button>
-      <button id="presetImport" class="btn small ghost">Импорт</button>
-      <span class="presets-sep"></span>
-      <button id="shareCopyBtn" class="btn small ghost">Поделиться</button>
-      <button id="sharePasteBtn" class="btn small ghost">Вставить</button>
-      <input id="presetFile" type="file" accept=".json,application/json" style="display:none">
+    <div class="presets-wrap">
+      <button id="presetsToggle" class="presets-toggle" type="button">Подборки ▾</button>
+      <div class="presets-bar" id="presetsBar">
+        <span class="panel-title">Подборки:</span>
+        <select id="presetSelect" class="preset-select"></select>
+        <button id="presetLoad" class="btn small ghost">Загрузить</button>
+        <button id="presetSave" class="btn small ghost">Сохранить текущее</button>
+        <button id="presetDelete" class="btn small ghost">Удалить</button>
+        <span class="presets-sep"></span>
+        <button id="presetExport" class="btn small ghost">Экспорт</button>
+        <button id="presetImport" class="btn small ghost">Импорт</button>
+        <span class="presets-sep"></span>
+        <button id="shareCopyBtn" class="btn small ghost">Поделиться</button>
+        <button id="sharePasteBtn" class="btn small ghost">Вставить</button>
+        <input id="presetFile" type="file" accept=".json,application/json" style="display:none">
+      </div>
     </div>
 
-    <div class="pm-row">
-      <button id="presetsToggle" class="btn small pm-toggle" type="button">Подборки ▾</button>
-      <button id="pmSave" class="btn small pm-quick" type="button">Сохранить</button>
-      <button id="pmLoad" class="btn small pm-quick" type="button">Загрузить</button>
-    </div>
-    <div id="presetsMenu" class="presets-menu" hidden>
-      <select id="presetSelectM"></select>
-      <div class="pm-grid">
-        <button id="pmLoad2" class="btn small ghost" type="button">Загрузить</button>
-        <button id="pmDelete" class="btn small ghost" type="button">Удалить</button>
-        <button id="pmExport" class="btn small ghost" type="button">Экспорт</button>
-        <button id="pmImport" class="btn small ghost" type="button">Импорт</button>
-        <button id="pmShare" class="btn small ghost" type="button">Поделиться</button>
-        <button id="pmPaste" class="btn small ghost" type="button">Вставить</button>
+    <div class="mob-presets" id="mobPresets">
+      <div class="mob-presets-row">
+        <button id="mobPresetsToggle" class="btn mp-toggle" type="button">Подборки ▾</button>
+        <button id="mobPresetSave" class="btn mp-save" type="button">Сохранить</button>
+        <button id="mobPresetLoad" class="btn mp-load" type="button">Загрузить</button>
+      </div>
+      <div class="mob-presets-menu" id="mobPresetsMenu" hidden>
+        <select id="mobPresetSelect" class="preset-select"></select>
+        <div class="mob-presets-grid">
+          <button id="mobPresetDelete" class="btn small ghost" type="button">Удалить</button>
+          <button id="mobPresetExport" class="btn small ghost" type="button">Экспорт</button>
+          <button id="mobPresetImport" class="btn small ghost" type="button">Импорт</button>
+          <button id="mobShare" class="btn small ghost" type="button">Поделиться</button>
+          <button id="mobPaste" class="btn small ghost" type="button">Вставить</button>
+        </div>
+        <input id="mobPresetFile" type="file" accept=".json,application/json" style="display:none">
       </div>
     </div>
   </header>
@@ -73,8 +78,8 @@
       <div id="tagTree"></div>
     </div>
 
-    <aside class="sidebar">
-      <div class="details" id="tagDetailsPanel">
+    <aside class="sidebar" id="sidebar">
+      <div class="details" id="detailsBlock">
         <h3>Детали тега</h3>
         <p id="tagDesc">Выберите тег, чтобы увидеть описание</p>
         <p id="tagNote"></p>
@@ -102,29 +107,35 @@
     </aside>
   </div>
 
-  <div id="tray" class="tray" hidden>
-    <button id="trayToggle" class="tray-toggle" type="button"><span id="trayLabel">☰ Панели</span></button>
-    <div id="traySheet" class="tray-sheet" hidden>
-      <div class="tray-nav">
-        <button id="trayCat" class="tray-btn" type="button">↑ Каталог</button>
-        <button id="trayDetails" class="tray-btn" type="button">Детали тега</button>
-        <button id="traySel" class="tray-btn tray-btn-blue" type="button">Выбрано: 0</button>
-        <button id="trayAv" class="tray-btn tray-btn-red" type="button">Исключить: 0</button>
+  <!-- Мобильная нижняя панель (drawer) -->
+  <div id="drOverlay" class="dr-overlay" hidden>
+    <section class="dr-panel" role="dialog" aria-modal="true" aria-label="Панели тегов">
+      <div class="dr-grab"></div>
+      <header class="dr-head">
+        <span class="dr-title">Панели</span>
+        <button id="drClose" class="dr-close" type="button" title="Свернуть">×</button>
+      </header>
+      <div class="dr-nav">
+        <button id="drNavCatalog" class="dr-nav-btn" type="button">↑ Каталог</button>
+        <button id="drNavDetails" class="dr-nav-btn" type="button">Детали</button>
+        <button id="drNavSel" class="dr-nav-btn" type="button">Выбрано: 0</button>
+        <button id="drNavAvoid" class="dr-nav-btn dr-nav-av" type="button">Исключить: 0</button>
       </div>
-      <div class="tray-presets">
-        <div class="tray-label">Подборки</div>
-        <select id="presetSelectT"></select>
-        <div class="pm-grid">
-          <button id="trayLoad" class="btn small ghost" type="button">Загрузить</button>
-          <button id="traySave" class="btn small ghost" type="button">Сохранить</button>
+      <div class="dr-body" id="drBody">
+        <div class="panel panel-mid" id="drPresets">
+          <div class="panel-title">Подборки</div>
+          <select id="drPresetSelect" class="preset-select dr-select"></select>
+          <div class="dr-preset-btns">
+            <button id="drPresetLoad" class="btn small ghost" type="button">Загрузить</button>
+            <button id="drPresetSave" class="btn small ghost" type="button">Сохранить</button>
+          </div>
         </div>
       </div>
-      <div class="tray-foot">
-        <button id="trayCopy" class="btn small" type="button">Копировать всё</button>
-        <button id="trayClose" class="btn small ghost" type="button">× Свернуть</button>
-      </div>
-    </div>
+    </section>
   </div>
+
+  <!-- Кнопка вызова панели (только мобильная) -->
+  <button id="mobTrayBtn" class="mob-tray-btn" type="button" hidden>☰ Панели</button>
 
   <script src="descriptions.js"></script>
   <script src="app.js"></script>
