@@ -23,6 +23,13 @@
       var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
       try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
       applyTheme(next);
+    /* (themesync) кнопка в шапке синхронизирует тему в tteSettings —
+       иначе settings.js при перезагрузке откатывает её по своему источнику */
+    try {
+      var st = JSON.parse(localStorage.getItem("tteSettings") || "{}");
+      st.theme = next;
+      localStorage.setItem("tteSettings", JSON.stringify(st));
+    } catch (se) {}
     });
     document.body.appendChild(btn);
     var saved = null;
