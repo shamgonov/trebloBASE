@@ -244,3 +244,7 @@ html[data-mode="avoid"] #ttxModeStrip { background: #ef4444; }
   pointer-events: none;
 }
 /* === END PATCH === */
+
+/* === PATCH header-cleanup (script) === */
+#mobPresetSave, #mobPresetLoad { display: none; }
+/* === END PATCH === */

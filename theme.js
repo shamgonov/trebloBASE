@@ -104,3 +104,8 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+/* ---- header-cleanup (script) ---- */
+(function () {
+  var t = document.getElementById("mobPresetsToggle");
+  if (t) t.textContent = "Подборки / загрузить / сохранить";
+})();
