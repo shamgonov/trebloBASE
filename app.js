@@ -333,7 +333,7 @@ function refreshPanel() {
   const item = all.find(function (x) { return x.o === last; });
   if (item) {
     $('tagDesc').textContent = (item.t ? item.t + ' | ' : '') + item.br + ' > ' + item.sub;
-    $('tagNote').textContent = (window.TAG_DESCRIPTIONS && TAG_DESCRIPTIONS[item.o]) || item.note || 'Описание пока не заполнено.';
+    $('tagNote').textContent = (window.TTX && TTX.desc ? TTX.desc(item.o) : (window.TAG_DESCRIPTIONS && TAG_DESCRIPTIONS[item.o])) || item.note || 'Описание пока не заполнено.';
   } else {
     $('tagDesc').textContent = 'Выберите тег, чтобы увидеть описание';
     $('tagNote').textContent = '';
@@ -796,7 +796,7 @@ async function load() {
 
   function showFor(elm) {
     const name = elm.getAttribute('data-tag');
-    const desc = window.TAG_DESCRIPTIONS && TAG_DESCRIPTIONS[name];
+    const desc = (window.TTX && TTX.desc) ? TTX.desc(name) : (window.TAG_DESCRIPTIONS && TAG_DESCRIPTIONS[name]);
     if (!desc) { hide(); return; }
     tip.textContent = desc;
     tip.hidden = false;
