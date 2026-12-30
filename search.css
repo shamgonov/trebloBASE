@@ -46,3 +46,12 @@
   /* тултип в пределах экрана */
   .ts-tip { max-width: calc(100vw - 24px); }
 }
+/* Бар поиска: тёмная подложка вместо белой (barfix) */
+[data-theme="dark"] .ts-bar {
+  background: #232a3a !important;
+  border-color: #3a4152 !important;
+}
+[data-theme="dark"] .ts-bar button {
+  background: #3a5bd9 !important;
+  color: #ffffff !important;
+}
