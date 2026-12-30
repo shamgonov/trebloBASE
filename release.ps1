@@ -24,6 +24,13 @@ if ($changes.Count -eq 0) { $changes = @("Исправления и мелкие
 $v.version = $nv; $v.date = (Get-Date -Format "yyyy-MM-dd"); $v.changes = $changes
 [System.IO.File]::WriteAllText($vPath, ($v | ConvertTo-Json -Depth 3), $enc)
 
+# stamp версий подключённых файлов (AssetStamp)
+$html = [System.IO.File]::ReadAllText("$PWD\index.html")
+$html = [regex]::Replace($html, 'src="(?!https?:)[^"?]+\.js(?:\?v=[^"]*)?"', { param($m) $m.Value -replace '\.js.*"', ".js?v=$nv`"" })
+$html = [regex]::Replace($html, 'href="(?!https?:)[^"?]+\.css(?:\?v=[^"]*)?"', { param($m) $m.Value -replace '\.css.*"', ".css?v=$nv`"" })
+[System.IO.File]::WriteAllText("$PWD\index.html", $html, $enc)
+Write-Host "index.html: ссылки на css/js получили версию $nv" -ForegroundColor Green
+
 git add -A
 git commit -m "Release $nv : $($changes -join '; ')"
 git push
