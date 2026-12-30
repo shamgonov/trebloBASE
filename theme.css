@@ -248,15 +248,19 @@ html[data-mode="avoid"] #ttxModeStrip { background: #ef4444; }
 /* === PATCH header-cleanup (script) === */
 #mobPresetSave, #mobPresetLoad { display: none; }
 /* === END PATCH === */
-/* --- баннер обновлений --- */
+/* --- баннер обновлений: акцентный --- */
 #ttx-update{position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;
-  background:var(--panel,#1c1c24);color:var(--text,#eee);border:1px solid var(--border,#444);
-  border-radius:14px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:15px}
+  background:linear-gradient(135deg,#ffb545,#ff9a2e);color:#1c1408;
+  border:2px solid #ffd68a;border-radius:14px;padding:14px 16px;
+  box-shadow:0 8px 28px rgba(255,154,46,.45),0 0 0 1px rgba(0,0,0,.2);
+  font-size:15px;font-weight:500;animation:ttx-slide-up .35s ease-out}
+@keyframes ttx-slide-up{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
 #ttx-update .ttx-upd-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-#ttx-update .ttx-upd-date{opacity:.55;font-size:12px}
-#ttx-update .ttx-upd-list{margin-top:8px;max-height:40vh;overflow:auto}
+#ttx-update .ttx-upd-top strong{font-size:16px}
+#ttx-update .ttx-upd-date{opacity:.7;font-size:12px}
+#ttx-update .ttx-upd-list{margin-top:8px;max-height:40vh;overflow:auto;font-weight:400}
 #ttx-update .ttx-upd-list ul{margin:0;padding-left:18px}
 #ttx-update .ttx-upd-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-#ttx-update .ttx-upd-btns button{border:1px solid var(--border,#555);background:transparent;
-  color:inherit;border-radius:8px;padding:7px 12px;font-size:14px}
-#ttx-update [data-act="upd"]{background:#4f83ff;border-color:#4f83ff;color:#fff}
+#ttx-update .ttx-upd-btns button{border:2px solid #1c1408;background:transparent;color:#1c1408;
+  border-radius:8px;padding:7px 14px;font-size:14px;font-weight:600;cursor:pointer}
+#ttx-update [data-act="upd"]{background:#1c1408;color:#ffb545;border-color:#1c1408}
