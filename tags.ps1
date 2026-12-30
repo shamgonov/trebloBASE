@@ -1,4 +1,4 @@
-# tags.ps1 — конструктор библиотеки тегов Treblo (меню в консоли)
+﻿# tags.ps1 — конструктор библиотеки тегов Treblo (меню в консоли)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 if (-not $root) { $root = (Get-Location).Path }
