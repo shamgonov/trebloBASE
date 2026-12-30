@@ -65,9 +65,9 @@
     for (const w of wins.values()) w.count.textContent = `Найдено: ${w.n} · Выбрано: ${selected.size}`;
   }
 
-  /* --- тултип (только для устройств с мышью) --- */
+  /* --- тултип: только там, где есть мышь --- */
+  const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
   const tip = document.createElement('div');
   tip.className = 'ts-tip'; tip.hidden = true;
   document.body.appendChild(tip);
@@ -82,6 +82,7 @@
       (it.desc ? `<p>${esc(it.desc)}</p>` : '');
     tip.hidden = false; moveTip(e);
   };
+  const hideTip = () => { tip.hidden = true; };
 
   /* --- окна --- */
   const wins = new Map();
@@ -109,10 +110,10 @@
     chip.className = 'ts-chip' + (selected.has(item.name) ? ' ts-sel' : '');
     chip.innerHTML = `<span>${esc(item.name)}</span><span class="ts-path">${esc(item.branch)} / ${esc(item.sub)}</span>`;
     chip._name = item.name;
-    if (canHover) {
+    if (hasMouse) {
       chip.addEventListener('mouseenter', e => showTip(e, item));
       chip.addEventListener('mousemove', moveTip);
-      chip.addEventListener('mouseleave', () => { tip.hidden = true; });
+      chip.addEventListener('mouseleave', hideTip);
     }
     chip.addEventListener('click', () => {
       selected.has(item.name) ? selected.delete(item.name) : selected.add(item.name);
@@ -141,9 +142,9 @@
     else for (const item of results) body.appendChild(makeChip(item));
     document.body.appendChild(el);
     const i = wins.size;
-    if (window.innerWidth < 700) {
+    if (window.matchMedia('(max-width: 900px)').matches) {
       el.style.left = '8px';
-      el.style.top = Math.min(56 + i * 24, window.innerHeight - 160) + 'px';
+      el.style.top = '64px';
     } else {
       el.style.left = (80 + i * 36) + 'px';
       el.style.top = (90 + i * 28) + 'px';
@@ -183,8 +184,8 @@
   bar.className = 'ts-bar';
   bar.innerHTML = `<input id="tsSearch" type="text" placeholder="Поиск тегов: рэп, rap, ambient…"><button>Найти</button>`;
   const tp = document.getElementById('treePanel');
-  const ms = document.getElementById('modeSwitch');
-  if (tp && ms) tp.insertBefore(bar, ms); else document.body.appendChild(bar);
+const ms = document.getElementById('modeSwitch');
+if (tp && ms) tp.insertBefore(bar, ms); else document.body.appendChild(bar);
   const input = bar.querySelector('input');
   const run = () => { const q = input.value.trim(); if (q) openWindow(q, search(q)); };
   bar.querySelector('button').addEventListener('click', run);

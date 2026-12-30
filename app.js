@@ -337,6 +337,7 @@ function refreshPanel() {
     $('tagDesc').textContent = 'Выберите тег, чтобы увидеть описание';
     $('tagNote').textContent = '';
   }
+  updateMobileBar();
 }
 
 /* ---------- Переключатель режима ---------- */
@@ -455,8 +456,6 @@ function buildShare() {
   if (avoid.length) lines.push('Avoid: ' + avoid.join(', '));
   return lines.join('\n');
 }
-
-
 
 function applyShare(sel, av) {
   const known = all.map(function (x) { return x.o; });
@@ -669,6 +668,31 @@ document.addEventListener('input', function (e) {
   if (e.target && e.target.id === 'tsSearch') applyFilter(e.target.value);
 });
 
+/* ---------- Мобильная панель действий ---------- */
+const MBQ = window.matchMedia('(max-width: 900px)');
+function updateMobileBar() {
+  const bar = document.getElementById('mobileBar');
+  if (!bar) return;
+  bar.hidden = !(MBQ.matches && (selected.length || avoid.length));
+  const sc = document.getElementById('mbSelCount');
+  const ac = document.getElementById('mbAvCount');
+  if (sc) sc.textContent = String(selected.length);
+  if (ac) ac.textContent = String(avoid.length);
+}
+if (MBQ.addEventListener) MBQ.addEventListener('change', updateMobileBar);
+const mbSelBtn = document.getElementById('mbSel');
+const mbAvBtn = document.getElementById('mbAv');
+const mbCopyBtn = document.getElementById('mbCopy');
+if (mbSelBtn) mbSelBtn.onclick = function () {
+  if (window.TrebloModal) window.TrebloModal.showSelected();
+};
+if (mbAvBtn) mbAvBtn.onclick = function () {
+  if (window.TrebloModal) window.TrebloModal.showAvoid();
+};
+if (mbCopyBtn) mbCopyBtn.onclick = function () {
+  copyToClipboard(buildShare(), mbCopyBtn);
+};
+
 load();
 
 async function load() {
@@ -693,58 +717,51 @@ async function load() {
     applyExternal(JSON.parse(localStorage.getItem(STORE) || '[]'));
     setView(viewMode);
     refreshPresetsSelect();
+    updateMobileBar();
   } catch (e) {
     console.error(e);
     $('tagDesc').textContent = 'Ошибка загрузки data.json: ' + e.message;
   }
 }
 
-
-
-
-
-
-
-/* ---------- Подсказка при наведении на тег ---------- */
+/* ---------- Подсказка: на компе наведение, на телефоне — тап ---------- */
 (function () {
   const tip = document.createElement('div');
   tip.className = 'tag-tooltip';
   tip.hidden = true;
   document.body.appendChild(tip);
-  const noHover = window.matchMedia && window.matchMedia('(hover: none)').matches;
-  let pinned = null;
 
-  function hide() { tip.hidden = true; pinned = null; }
+  const touch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 
-  function showFor(elx) {
-    const desc = window.TAG_DESCRIPTIONS && TAG_DESCRIPTIONS[elx.getAttribute('data-tag')];
+  function hide() { tip.hidden = true; }
+
+  function show(target) {
+    const desc = window.TAG_DESCRIPTIONS && TAG_DESCRIPTIONS[target.getAttribute('data-tag')];
     if (!desc) return;
     tip.textContent = desc;
     tip.hidden = false;
-    const r = elx.getBoundingClientRect();
+    const r = target.getBoundingClientRect();
     const top = r.top > tip.offsetHeight + 12 ? r.top - tip.offsetHeight - 8 : r.bottom + 8;
     tip.style.top = top + window.scrollY + 'px';
     tip.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.innerWidth - tip.offsetWidth - 8)) + 'px';
   }
 
-  document.addEventListener('mouseover', function (e) {
-    if (pinned) return;
-    if (e.target.closest('.chip-x')) { hide(); return; }
-    const elx = e.target.closest('[data-tag]');
-    if (!elx) { return; }
-    showFor(elx);
-  });
-  document.addEventListener('mouseout', function (e) {
-    if (e.target.closest('[data-tag]')) hide();
-  });
-  window.addEventListener('scroll', hide, true);
-
-  /* На тач-экранах наведения нет: подсказка по тапу, снимается тапом мимо тега */
-  if (noHover) {
-    document.addEventListener('click', function (e) {
+  if (!touch) {
+    document.addEventListener('mouseover', function (e) {
+      if (e.target.closest('.chip-x')) { hide(); return; }
       const elx = e.target.closest('[data-tag]');
-      if (elx) { pinned = elx; showFor(elx); }
-      else hide();
+      if (!elx) { return; }
+      show(elx);
+    });
+    document.addEventListener('mouseout', function (e) {
+      if (e.target.closest('[data-tag]')) hide();
+    });
+  } else {
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.chip-x')) { hide(); return; }
+      const elx = e.target.closest('[data-tag]');
+      if (elx) show(elx); else hide();
     });
   }
+  window.addEventListener('scroll', hide, true);
 })();

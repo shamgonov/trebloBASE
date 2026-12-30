@@ -83,8 +83,6 @@ header p { margin: 3px 0 10px; color: #6b7280; font-size: 13px; }
 .details p { margin: 0; font-size: 14px; line-height: 1.45; }
 #tagNote { color: #666; margin-top: 10px; }
 
-@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
-
 /* treblo-smart-search */
 .smart-search { display: inline-flex; gap: 8px; align-items: center; }
 
@@ -132,54 +130,80 @@ header p { margin: 3px 0 10px; color: #6b7280; font-size: 13px; }
   pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.4);
 }
 
-/* ============================================================
-   Мобильный адаптив (добавлено)
-   ============================================================ */
+/* Мобильная панель действий: скрыта на компе */
+#mobileBar { display: none; }
+
+/* ---------- МОБИЛЬНЫЙ АДАПТИВ ---------- */
 @media (max-width: 900px) {
-  html, body { height: auto; }
-  body { overflow-y: auto; -webkit-text-size-adjust: 100%; }
+  body { overflow: auto; padding-bottom: 70px; }
+  header { padding: 8px 12px 10px; position: sticky; top: 0; z-index: 80; }
+  header h1 { font-size: 17px; }
+  header p { display: none; }
 
-  header { padding: 8px 12px 10px; }
-  header h1 { font-size: 18px; }
-  header p { font-size: 12px; margin-bottom: 6px; }
-
-  .presets-bar { gap: 6px; }
-  .presets-bar select { max-width: 100%; flex: 1 1 160px; }
+  /* подборки — одна горизонтальная лента вместо четырёх рядов */
+  .presets-bar { flex-wrap: nowrap; overflow-x: auto; margin-top: 6px; padding-bottom: 2px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .presets-bar::-webkit-scrollbar { display: none; }
+  .presets-bar .panel-title { flex-shrink: 0; }
+  .presets-bar select { flex-shrink: 0; max-width: 44vw; padding: 8px 10px; }
+  .presets-bar .btn.small { flex-shrink: 0; padding: 9px 12px; font-size: 13px; white-space: nowrap; }
   .presets-sep { display: none; }
 
-  .btn.small { padding: 9px 12px; min-height: 38px; }
-  .btn.small:active { transform: scale(.97); }
-
-  .layout { gap: 12px; padding: 10px 10px 24px; }
+  .layout { grid-template-columns: 1fr; gap: 12px; padding: 10px; }
   #treePanel { overflow: visible; padding: 10px; }
-  .sidebar { overflow: visible; }
 
-  #modeSwitch { width: 100%; margin-bottom: 8px; }
-  .mode-seg { flex: 1; padding: 12px 10px; font-size: 14px; }
+  /* поиск прилипает к верху экрана */
+  #treePanel .ts-bar {
+    position: sticky; top: 0; z-index: 70;
+    margin: -4px -4px 8px; padding: 4px 4px 8px;
+    background: #fff;
+  }
+  .ts-bar input { flex: 1; width: auto; min-width: 0; font-size: 16px; padding: 10px 12px; }
+  .ts-bar button { padding: 10px 16px; font-size: 14px; }
 
-  .toolbar { gap: 4px; }
-  .icon-btn { min-width: 42px; height: 40px; font-size: 17px; }
-  .icon-btn.wide { font-size: 14px; padding: 0 10px; }
+  /* переключатель режимов — на всю ширину, текст переносится */
+  #modeSwitch { display: flex; width: 100%; margin: 8px 0; }
+  .mode-seg { flex: 1; padding: 10px 8px; font-size: 13px; text-align: center; white-space: normal; line-height: 1.2; }
 
-  .tab-btn { padding: 10px 14px; font-size: 14px; }
+  /* тулбар: крупные цели */
+  .toolbar { margin: 8px 0; }
+  .icon-btn { min-width: 42px; height: 40px; font-size: 16px; }
+  .icon-btn.wide { height: 40px; padding: 0 14px; }
 
+  /* вкладки — одна прокручиваемая лента */
+  .tabs-bar { flex-wrap: nowrap; overflow-x: auto; margin: 10px 0; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .tabs-bar::-webkit-scrollbar { display: none; }
+  .tab-btn { flex-shrink: 0; padding: 9px 16px; font-size: 14px; }
+  .tabs-hint { font-size: 14px; }
+
+  /* теги крупнее и с зоной тапа */
+  .card { padding: 7px 12px; font-size: 14px; margin: 4px 6px 4px 0; }
   .node-head { padding: 10px 12px; font-size: 15px; }
-  .sub-head { font-size: 14px; margin-left: 8px; }
-  .node-body { margin-left: 8px; padding-left: 8px; }
+  .sub-head { font-size: 14px; }
 
-  .card { padding: 7px 12px; margin: 4px 6px 4px 0; font-size: 14px; border-radius: 16px; }
-
-  .tag-chip { padding: 5px 8px 5px 12px; font-size: 14px; }
-  .chip-x { padding: 6px 8px; font-size: 16px; }
-
-  .list-row { padding: 10px; font-size: 15px; }
-  .tiles-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .list-row { padding: 10px; font-size: 14px; }
+  .tiles-grid { grid-template-columns: repeat(2, 1fr); }
   .tile { padding: 10px 12px; }
   .tile .tile-name { font-size: 14px; }
-  .tile .tile-path { font-size: 12px; }
+  .tile .tile-path { font-size: 11px; }
 
-  .details, .panel { padding: 12px; }
-  .details p { font-size: 14px; }
+  /* сайдбар уезжает вниз */
+  .sidebar { overflow: visible; }
+  .details { padding: 12px; }
+  .panel { padding: 12px; }
+  .panel-btns .btn.small { padding: 10px 14px; font-size: 14px; }
 
-  .tag-tooltip { max-width: min(320px, calc(100vw - 24px)); }
+  .tag-tooltip { max-width: calc(100vw - 24px); font-size: 12px; }
+
+  /* липкая нижняя панель с выбранным */
+  #mobileBar:not([hidden]) {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 950;
+    display: flex; gap: 8px; align-items: center; justify-content: center;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255,255,255,.97);
+    border-top: 1px solid #e5e7eb;
+    box-shadow: 0 -4px 16px rgba(0,0,0,.08);
+  }
+  .mb-chip { border-radius: 999px; border: 1px solid #b9c4f7; background: #eef1ff; color: #2b3a9e; padding: 9px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .mb-chip.mb-red { background: #fdeaea; border-color: #e0a0a0; color: #a32626; }
+  #mbCopy { padding: 10px 18px; font-size: 14px; }
 }
