@@ -157,7 +157,7 @@
       names.forEach(function (n) { if (full.indexOf(n) === -1) full.push(n); });
       names = full;
     }
-    rows += '<div class="stt-sec"><div class="stt-lbl">' + L.tabsLbl + '</div><div id="sttTabs">';
+    rows += '<div class="stt-sec"><div class="stt-lbl stt-tabs-toggle" id="sttTabsToggle" role="button" tabindex="0"><span class="stt-chev" id="sttChev"></span>' + L.tabsLbl + '</div><div id="sttTabs">';
     names.forEach(function (n) {
       var shown = hiddenNow.indexOf(n) === -1;
       rows += '<div class="stt-tab" data-name="' + n + '">' +
@@ -179,7 +179,24 @@
     function collect() {
       var cur = get();
       var order = [], hidden = [];
-      Array.prototype.forEach.call(wrap.querySelectorAll(".stt-tab"), function (r) {
+        var tog = document.getElementById("sttTabsToggle");
+  var tabsEl = document.getElementById("sttTabs");
+  var chev = document.getElementById("sttChev");
+  if (tog && tabsEl && chev) {
+    var tOpen = localStorage.getItem("tteTabsOpen") === "1";
+    var applyOpen = function () {
+      tabsEl.style.display = tOpen ? "" : "none";
+      chev.textContent = tOpen ? "\u25BE" : "\u25B8";
+    };
+    applyOpen();
+    tog.addEventListener("click", function () {
+      tOpen = !tOpen;
+      localStorage.setItem("tteTabsOpen", tOpen ? "1" : "0");
+      applyOpen();
+    });
+  }
+  Array.prototype.forEach.call(wrap.querySelectorAll(".stt-tab"), function (r) {
+  Array.prototype.forEach.call(wrap.querySelectorAll(".stt-tab"), function (r) {
         var n = r.getAttribute("data-name");
         order.push(n);
         if (!r.querySelector(".stt-vis").checked) hidden.push(n);

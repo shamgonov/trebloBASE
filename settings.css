@@ -76,3 +76,20 @@
   .stt-gear { top: 8px; right: 60px; width: 36px; height: 36px; }
   .stt-box { padding: 14px; }
 }
+/* компактные строки вкладок + сворачиваемый блок */
+#sttTabs { gap: 3px; }
+.stt-tab {
+  padding: 2px 6px; gap: 6px;
+}
+.stt-tab label { font-size: 11px; gap: 4px; }
+.stt-tab input[type="checkbox"] { width: 14px; height: 14px; margin: 0; }
+.stt-tabname { font-size: 13px; }
+.stt-up, .stt-dn {
+  width: 24px; height: 22px; font-size: 12px; border-radius: 6px;
+}
+.stt-tabs-toggle {
+  cursor: pointer; user-select: none;
+  display: flex; align-items: center; gap: 4px;
+}
+.stt-tabs-toggle:hover { opacity: 1; }
+.stt-chev { display: inline-block; width: 11px; font-size: 11px; }
