@@ -284,3 +284,13 @@ html[data-mode="avoid"] #ttxModeStrip { background: #ef4444; }
   color: #e8eaf0 !important;
   border: 1px solid #3a4152 !important;
 }
+
+/* === PATCH treblink === */
+.treblink-row { margin-top: 8px; }
+.treblink {
+  color: var(--y-blue, #4f6ef7);
+  font-size: 13px;
+  text-decoration: none;
+}
+.treblink:hover { text-decoration: underline; }
+/* === END PATCH === */
