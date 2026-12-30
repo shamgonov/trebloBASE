@@ -2,13 +2,13 @@
   "use strict";
   var W = window;
   W.TTX = W.TTX || {};
+  var CYR = /[\u0400-\u04FF]/;
 
   function settings() {
     try { return JSON.parse(localStorage.getItem("tteSettings") || "{}"); } catch (e) { return {}; }
   }
   function lang() { return (settings().lang || "ru") === "en" ? "en" : "ru"; }
 
-  /* названия вкладок: ключ — каноническое русское имя из data.json/TABS */
   var TAB_EN = {
     "Жанры": "Genres", "Вокал": "Vocals", "Продакшн": "Production",
     "Инструменты": "Instruments", "Настроение": "Mood", "Эпохи": "Eras", "Прочее": "Other"
@@ -16,6 +16,9 @@
   var EN2RU = {};
   for (var k in TAB_EN) EN2RU[TAB_EN[k]] = k;
   W.TTX.EN2RU = EN2RU;
+
+  var SEG = ;
+  var PHR = {"Подборки:":"Presets:","— выбери подборку —":"— pick a preset —","Скопировано!":"Copied!","Выбранные теги":"Selected tags","Исключения (avoid)":"Excluded (avoid)","Свернуть":"Minimize","Продолжать предыдущую сессию":"Continue previous session","Светлая":"Light","Детали тега":"Tag details","Закрыть":"Close","Готово":"Done","Сбросить настройки":"Reset settings","Подборки":"Presets","Нет тегов":"No tags","Ничего не нашлось — попробуй другое слово.":"Nothing found — try another word.","Копировать исключения":"Copy excluded","Найденные теги":"Found tags","Копировать выбранные":"Copy selected","Пока нет сохранённых":"No saved presets yet","Вкладки (порядок и видимость)":"Tabs (order and visibility)","Копировать найденные":"Copy found","Тема":"Theme","Показывать":"Show","Найти":"Search","Список пуст.":"List is empty.","Настройки":"Settings","Тёмная":"Dark","Язык":"Language","Системная":"System"};
 
   var STATIC_EN = {
     presetsToggle: "Presets \u25BE", presetLoad: "Load", presetSave: "Save current",
@@ -28,23 +31,79 @@
     copyAvoidBtn: "Copy", avWinBtn: "To window", clearAvBtn: "Clear",
     drNavCatalog: "\u2191 Catalog", drNavDetails: "Details",
     drPresetLoad: "Load", drPresetSave: "Save",
-    favClear: "Clear"
+    favClear: "Clear", favTabBtn: "★ Favorites"
   };
 
-  var RU = {
-    sub: "Полный каталог тегов Treblo: ветки, подветки, темп и BPM",
-    hint: "Выбери вкладку сверху — раскроется её каталог. Поиск — строка над переключателем режима.",
-    desc: "Выберите тег, чтобы увидеть описание",
-    empty: "Пока пусто. Жми \u2605 на карточках тегов — они соберутся здесь."
-  };
-  var EN = {
-    sub: "Full catalog of Treblo tags: branches, subbranches, tempo and BPM",
-    hint: "Pick a tab above \u2014 its catalog opens below. Search \u2014 the bar above the mode switch.",
-    desc: "Select a tag to see its description",
-    empty: "Nothing here yet. Hit \u2605 on tag cards \u2014 they will gather here."
-  };
+  var RU_SUB = "Полный каталог тегов Treblo: ветки, подветки, темп и BPM";
+  var EN_SUB = "Full catalog of Treblo tags: branches, subbranches, tempo and BPM";
+  var RU_HINT = "Выбери вкладку сверху — раскроется её каталог. Поиск — строка над переключателем режима.";
+  var EN_HINT = "Pick a tab above \u2014 its catalog opens below. Search \u2014 the bar above the mode switch.";
+  var RU_DESC = "Выберите тег, чтобы увидеть описание";
+  var EN_DESC = "Select a tag to see its description";
+  var RU_EMPTY = "Пока пусто. Жми \u2605 на карточках тегов — они соберутся здесь.";
+  var EN_EMPTY = "Nothing here yet. Hit \u2605 on tag cards \u2014 they will gather here.";
 
   function setIf(el, text) { if (el && el.textContent !== text) el.textContent = text; }
+
+  function dyn(t) {
+    var s = t;
+    s = s.replace(/Найдено:\s*(\d+)\s*·\s*Выбрано:\s*(\d+)/, "Found: $1 · Selected: $2");
+    s = s.replace(/Тегов:\s*(\d+)/, "Tags: $1");
+    s = s.replace(/Выбрано:\s*(\d+)/, "Selected: $1");
+    s = s.replace(/Исключить:\s*(\d+)/, "Avoid: $1");
+    s = s.replace(/Избранные\s*\((\d+)\)/, "Favorites ($1)");
+    return (s === t) ? null : s;
+  }
+
+  function seg(text) {
+    if (text.indexOf(" > ") === -1 && text.indexOf(" | ") === -1) {
+      return SEG[text.trim()] || null;
+    }
+    var parts = text.split(/( [|>] )/);
+    var out = "", changed = false;
+    for (var i = 0; i < parts.length; i++) {
+      if (i % 2) { out += parts[i]; continue; }
+      var tr = SEG[parts[i].trim()];
+      if (tr) { out += tr; changed = true; } else { out += parts[i]; }
+    }
+    return changed ? out : null;
+  }
+
+  function transNode(node) {
+    if (!node || node.nodeType !== 3) return;
+    var t = node.nodeValue;
+    if (!t || !CYR.test(t)) return;
+    var key = t.replace(/^\s+|\s+$/g, "");
+    var cand = PHR[key] || dyn(t) || seg(t);
+    if (cand && cand !== t) node.nodeValue = cand;
+  }
+
+  function transAttrs(el) {
+    var tl = el.getAttribute && el.getAttribute("title");
+    if (tl && CYR.test(tl)) {
+      var c = PHR[tl] || dyn(tl) || seg(tl);
+      if (c && c !== tl) el.setAttribute("title", c);
+    }
+    var ph = el.getAttribute && el.getAttribute("placeholder");
+    if (ph && CYR.test(ph)) {
+      if (ph.indexOf("Поиск тегов") !== -1) el.setAttribute("placeholder", "Search tags: rap, rock, ambient\u2026");
+    }
+    var al = el.getAttribute && el.getAttribute("aria-label");
+    if (al && al.indexOf("В избранное") !== -1) {
+      el.setAttribute("aria-label", al.replace("В избранное:", "Favorite:"));
+    }
+  }
+
+  function walk(root) {
+    if (!root || root.nodeType !== 1) return;
+    if (root.nodeName === "SCRIPT" || root.nodeName === "STYLE") return;
+    transAttrs(root);
+    var kids = root.childNodes;
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].nodeType === 3) transNode(kids[i]);
+      else walk(kids[i]);
+    }
+  }
 
   function translateTab(btn) {
     var t = btn.textContent || "";
@@ -57,41 +116,25 @@
 
   function translateAll() {
     if (lang() !== "en") return;
-    for (var k in STATIC_EN) {
-      var el = document.getElementById(k);
-      if (el && el.textContent !== STATIC_EN[k]) el.textContent = STATIC_EN[k];
+    for (var kk in STATIC_EN) {
+      var el = document.getElementById(kk);
+      if (el && el.textContent !== STATIC_EN[kk]) el.textContent = STATIC_EN[kk];
     }
     var p = document.querySelector("header p");
-    if (p && p.textContent === RU.sub) p.textContent = EN.sub;
+    if (p && p.textContent === RU_SUB) p.textContent = EN_SUB;
     Array.prototype.forEach.call(document.querySelectorAll(".tab-btn"), translateTab);
     var hint = document.querySelector(".tabs-hint");
-    if (hint && hint.textContent === RU.hint) hint.textContent = EN.hint;
+    if (hint && hint.textContent === RU_HINT) hint.textContent = EN_HINT;
     var desc = document.getElementById("tagDesc");
-    if (desc && desc.textContent === RU.desc) desc.textContent = EN.desc;
-    var ft = document.querySelector(".fav-tab");
-    if (ft && ft.textContent.indexOf("Избранные") !== -1)
-      setIf(ft, ft.textContent.replace("Избранные", "Favorites"));
-    var fv = document.querySelector(".fav-title");
-    if (fv && fv.textContent.indexOf("Избранные") !== -1)
-      setIf(fv, fv.textContent.replace("Избранные", "Favorites"));
-    var em = document.querySelector(".fav-empty");
-    if (em && em.textContent === RU.empty) em.textContent = EN.empty;
+    if (desc && desc.textContent === RU_DESC) desc.textContent = EN_DESC;
     var mA = document.getElementById("modeAdd");
     if (mA) setIf(mA, mA.classList.contains("mode-on") ? "\uFF0B Add \u2014 active" : "\uFF0B Add");
     var mV = document.getElementById("modeAvoid");
     if (mV) setIf(mV, mV.classList.contains("mode-on-av") ? "\u2212 Avoid \u2014 active" : "\u2212 Avoid");
-    var tray = document.getElementById("mobTrayBtn");
-    if (tray && tray.textContent.indexOf("Панели") !== -1)
-      setIf(tray, tray.textContent.replace("Панели", "Panels").replace(/выбр\./g, "sel.").replace(/искл\./g, "av."));
-    var ns = document.getElementById("drNavSel");
-    if (ns && ns.textContent.indexOf("Выбрано:") === 0)
-      setIf(ns, ns.textContent.replace("Выбрано:", "Selected:"));
-    var na = document.getElementById("drNavAvoid");
-    if (na && na.textContent.indexOf("Исключить:") === 0)
-      setIf(na, na.textContent.replace("Исключить:", "Avoid:"));
     var fmb = document.getElementById("foundModalBtn");
     if (fmb && fmb.title && fmb.title.indexOf("Найденные") !== -1)
       fmb.title = fmb.title.replace("Найденные", "Found").replace("в окно", "to window");
+    walk(document.body);
   }
   W.TTX.applyLang = translateAll;
   W.TTX.lang = lang;
@@ -100,7 +143,7 @@
   var mo = new MutationObserver(function () {
     if (busy) return;
     busy = true;
-    setTimeout(function () { busy = false; translateAll(); }, 60);
+    setTimeout(function () { busy = false; translateAll(); }, 120);
   });
 
   function init() {
