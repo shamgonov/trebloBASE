@@ -1,0 +1,78 @@
+/* Настройки: иконка ⚙ в шапке + модалка (settings) */
+.stt-gear {
+  position: absolute; top: 12px; right: 12px;
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--y-surface2, #eef1f6); border: 1px solid var(--y-border, #dfe3ea);
+  color: var(--y-text, #222); font-size: 20px; line-height: 1;
+  cursor: pointer; z-index: 60;
+}
+.stt-gear:hover { border-color: var(--y-amber, #e0a030); }
+[data-theme="dark"] .stt-gear {
+  background: var(--y-surface2, #262c3d); border-color: var(--y-border, #3a4152);
+  color: var(--y-text, #e8eaf0);
+}
+[data-theme="dark"] .stt-gear:hover { border-color: var(--y-amber, #f5b942); }
+
+.stt-modal {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(10, 14, 24, .45);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.stt-box {
+  background: #fff; border: 1px solid #dfe3ea; border-radius: 14px;
+  max-width: 460px; width: 100%; max-height: 85vh; overflow: auto;
+  padding: 16px 18px; box-shadow: 0 18px 50px rgba(0, 0, 0, .25);
+}
+[data-theme="dark"] .stt-box {
+  background: #1b2130; border-color: #3a4152; color: #e8eaf0;
+}
+.stt-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.stt-head strong { font-size: 17px; }
+.stt-close {
+  width: 30px; height: 30px; border-radius: 8px; border: none;
+  background: transparent; color: inherit; font-size: 18px; cursor: pointer;
+}
+.stt-close:hover { background: rgba(128, 128, 128, .15); }
+.stt-sec { margin: 12px 0; }
+.stt-lbl { font-size: 12px; opacity: .7; margin-bottom: 6px; }
+.stt-seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.stt-seg button {
+  padding: 7px 14px; border-radius: 9px; border: 1px solid var(--y-border, #dfe3ea);
+  background: var(--y-surface2, #f2f4f8); color: inherit; cursor: pointer; font-size: 13px;
+}
+[data-theme="dark"] .stt-seg button { background: #262c3d; border-color: #3a4152; }
+.stt-seg button.on { background: var(--y-blue, #4f6ef7); border-color: var(--y-blue, #4f6ef7); color: #fff; }
+.stt-check { display: flex; align-items: center; gap: 8px; margin: 12px 0; font-size: 14px; cursor: pointer; }
+#sttTabs { display: flex; flex-direction: column; gap: 6px; }
+.stt-tab {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px; border: 1px solid var(--y-border, #e2e5ec); border-radius: 9px;
+  background: var(--y-surface2, #f6f7fa);
+}
+[data-theme="dark"] .stt-tab { background: #222839; border-color: #3a4152; }
+.stt-tab label {
+  display: flex; align-items: center; gap: 5px; font-size: 12px;
+  opacity: .75; cursor: pointer; white-space: nowrap;
+}
+.stt-tabname { flex: 1; font-size: 14px; }
+.stt-up, .stt-dn {
+  width: 28px; height: 26px; border-radius: 7px;
+  border: 1px solid var(--y-border, #dfe3ea); background: transparent;
+  color: inherit; cursor: pointer; font-size: 13px;
+}
+.stt-up:hover, .stt-dn:hover { border-color: var(--y-amber, #e0a030); }
+.stt-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.stt-reset, .stt-done {
+  padding: 9px 14px; border-radius: 9px; cursor: pointer; font-size: 13px;
+  border: 1px solid var(--y-border, #dfe3ea); background: transparent; color: inherit;
+}
+.stt-reset:hover { border-color: var(--y-red, #e05252); color: #e05252; }
+.stt-done { background: var(--y-blue, #4f6ef7); border-color: var(--y-blue, #4f6ef7); color: #fff; }
+@media (max-width: 640px) {
+  .stt-gear { top: 8px; right: 8px; width: 36px; height: 36px; }
+  .stt-box { padding: 14px; }
+}
