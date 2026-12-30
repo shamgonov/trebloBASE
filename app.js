@@ -671,41 +671,25 @@ document.addEventListener('input', function (e) {
   if (e.target && e.target.id === 'tsSearch') applyFilter(e.target.value);
 });
 
-(function () {
-  const mf = $('mobPresetFile');
-  if (!mf) return;
-  mf.addEventListener('change', function () {
-    const d = $('presetFile');
-    if (!d) return;
-    d.files = mf.files;
-    d.dispatchEvent(new Event('change'));
-  });
-})();
-
 /* ---------- Мобильное меню подборок (шапка) ---------- */
 function closePresetsMenu() {
   const m = $('mobPresetsMenu');
   if (m) m.hidden = true;
-  const t = $('mobPresetsToggle');
+  const t = $('presetsToggle');
   if (t) t.textContent = 'Подборки ▾';
 }
 function openPresetsMenu() {
   const m = $('mobPresetsMenu');
   if (!m) return;
   m.hidden = false;
-  const t = $('mobPresetsToggle');
+  const t = $('presetsToggle');
   if (t) t.textContent = 'Подборки ▴';
   const s = $('mobPresetSelect');
   if (s) s.focus();
 }
-if ($('mobPresetsToggle')) {
-  $('mobPresetsToggle').onclick = function () {
-    if ($('mobPresetsMenu').hidden) openPresetsMenu(); else closePresetsMenu();
-  };
-}
-if ($('presetsToggle') && $('presetsBar')) {
+if ($('presetsToggle')) {
   $('presetsToggle').onclick = function () {
-    $('presetsBar').hidden = !$('presetsBar').hidden;
+    if ($('mobPresetsMenu').hidden) openPresetsMenu(); else closePresetsMenu();
   };
 }
 if ($('mobPresetSave')) $('mobPresetSave').onclick = function () { closePresetsMenu(); doSavePreset(); };
@@ -718,50 +702,56 @@ if ($('mobPresetLoad')) $('mobPresetLoad').onclick = function () {
 if ($('mobPresetLoad')) $('mobPresetLoad').onclick = function () { closePresetsMenu(); doLoadPreset($('mobPresetSelect')); };
 if ($('mobPresetDelete')) $('mobPresetDelete').onclick = function () { doDeletePreset($('mobPresetSelect')); closePresetsMenu(); };
 if ($('mobPresetExport')) $('mobPresetExport').onclick = function () { doExport(); closePresetsMenu(); };
-if ($('mobPresetImport')) $('mobPresetImport').onclick = function () { $('mobPresetFile').click(); closePresetsMenu(); };
+if ($('mobPresetImport')) $('mobPresetImport').onclick = function () { $('presetFile').click(); closePresetsMenu(); };
 if ($('mobShare')) $('mobShare').onclick = function () { closePresetsMenu(); doShare(); };
 if ($('mobPaste')) $('mobPaste').onclick = function () { closePresetsMenu(); doPaste(); };
 
-/* ---------- Мобильная шторка «Панели» (drawer) ---------- */
+/* ---------- Мобильный трей: свернуть/развернуть + переходы ---------- */
 function updateTray() {
   if (!TOUCH_DEVICE) return;
-  const btn = $('mobTrayBtn'), s = $('drNavSel'), a = $('drNavAvoid');
-  if (!btn) return;
+  const label = $('trayLabel'), s = $('traySel'), a = $('trayAv');
+  if (!label) return;
   let t = '☰ Панели';
   if (selected.length) t += ' · выбр. ' + selected.length;
   if (avoid.length) t += ' · искл. ' + avoid.length;
-  btn.textContent = t;
+  label.textContent = t;
   if (s) s.textContent = 'Выбрано: ' + selected.length;
   if (a) a.textContent = 'Исключить: ' + avoid.length;
 }
 
 (function initTray() {
   if (!TOUCH_DEVICE) return;
-  const overlay = $('drOverlay'), btn = $('mobTrayBtn');
-  if (!overlay || !btn) return;
-  overlay.hidden = true;
-  btn.hidden = false;
+  const tray = $('tray'), toggle = $('trayToggle'), sheet = $('traySheet');
+  if (!tray || !toggle || !sheet) return;
+  tray.hidden = false;
   let lastCatY = 0;
   function remember() { lastCatY = window.scrollY; }
+  /* каждое действие в каталоге запоминает место возврата */
   document.addEventListener('click', function (e) {
     if (e.target.closest('#tagTree, .tabs-bar, #treePanel .ts-bar')) remember();
   }, true);
   function go(target) {
-    overlay.hidden = true;
+    sheet.hidden = true;
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     else window.scrollTo({ top: Math.max(0, lastCatY - 80), behavior: 'smooth' });
   }
-  function bind(id, fn) { const x = $(id); if (x) x.onclick = fn; }
-  bind('drNavCatalog', function () { go(null); });
-  bind('drNavDetails', function () { go($('detailsBlock')); });
-  bind('drNavSel', function () { go($('selPanel')); });
-  bind('drNavAvoid', function () { go($('avoidPanel')); });
-  bind('drPresetLoad', function () { doLoadPreset($('drPresetSelect')); });
-  bind('drPresetSave', doSavePreset);
-  bind('drClose', function () { overlay.hidden = true; });
-  btn.onclick = function () { overlay.hidden = !overlay.hidden; };
-  overlay.addEventListener('click', function (e) {
-    if (e.target === overlay) overlay.hidden = true;
+  $('trayCat').onclick = function () { go(null); };
+  $('trayDetails').onclick = function () { go($('tagDetailsPanel')); };
+  $('traySel').onclick = function () { go($('selPanel')); };
+  $('trayAv').onclick = function () { go($('avoidPanel')); };
+  $('trayLoad').onclick = function () { doLoadPreset($('drPresetSelect')); };
+  $('traySave').onclick = function () { doSavePreset(); };
+  $('trayCopy').onclick = function () {
+    if (!selected.length && !avoid.length) { alert('Панели пустые — копировать нечего.'); return; }
+    copyToClipboard(buildShare(), $('trayCopy'));
+  };
+  $('trayClose').onclick = function () { sheet.hidden = true; };
+  toggle.onclick = function () { sheet.hidden = !sheet.hidden; };
+  /* тап мимо шторки — свернуть */
+  document.addEventListener('click', function (e) {
+    if (sheet.hidden) return;
+    if (e.target.closest('#tray')) return;
+    sheet.hidden = true;
   });
 })();
 
@@ -837,3 +827,39 @@ async function load() {
   }
 })();
 
+/* ---- mobile wiring (addendum) ---- */
+try {
+(function () {
+  function byId(id) { return document.getElementById(id); }
+  var overlay = byId('drOverlay'), btn = byId('mobTrayBtn');
+  if (overlay && btn) {
+    overlay.hidden = true;
+    btn.hidden = false;
+    btn.addEventListener('click', function () { overlay.hidden = !overlay.hidden; });
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.hidden = true; });
+    var cl = byId('drClose');
+    if (cl) cl.addEventListener('click', function () { overlay.hidden = true; });
+    var navMap = {
+      drNavCatalog: ['tagTree', 'tabsBar'],
+      drNavDetails: ['detailsBlock'],
+      drNavSel:     ['selPanel'],
+      drNavAvoid:   ['avoidPanel']
+    };
+    Object.keys(navMap).forEach(function (key) {
+      var item = byId(key);
+      if (!item) return;
+      var tgt = null;
+      navMap[key].some(function (id) { tgt = byId(id); return !!tgt; });
+      if (!tgt) return;
+      item.addEventListener('click', function () {
+        overlay.hidden = true;
+        tgt.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+  var tog = byId('mobPresetsToggle'), menu = byId('mobPresetsMenu');
+  if (tog && menu) {
+    tog.addEventListener('click', function () { menu.hidden = !menu.hidden; });
+  }
+})();
+} catch (err) { if (window.console) console.warn('mobile wiring skip:', err); }
