@@ -1,0 +1,94 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Treble Tag Explorer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="search.css">
+  <link rel="stylesheet" href="modal.css">
+  <script src="search.js" defer></script>
+  <script src="modal.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <h1>Treble Tag Explorer</h1>
+      <p>Полный каталог тегов Treblo: ветки, подветки, темп и BPM</p>
+    </div>
+
+    <div class="presets-bar">
+      <span class="panel-title">Подборки:</span>
+      <select id="presetSelect"></select>
+      <button id="presetLoad" class="btn small ghost">Загрузить</button>
+      <button id="presetSave" class="btn small ghost">Сохранить текущее</button>
+      <button id="presetDelete" class="btn small ghost">Удалить</button>
+      <span class="presets-sep"></span>
+      <button id="presetExport" class="btn small ghost">Экспорт</button>
+      <button id="presetImport" class="btn small ghost">Импорт</button>
+      <span class="presets-sep"></span>
+      <button id="shareCopyBtn" class="btn small ghost">Поделиться</button>
+      <button id="sharePasteBtn" class="btn small ghost">Вставить</button>
+      <input id="presetFile" type="file" accept=".json,application/json" style="display:none">
+    </div>
+  </header>
+
+  <div class="layout">
+    <div id="treePanel">
+      <div id="modeSwitch">
+        <button id="modeAdd" class="mode-seg mode-on" type="button">＋ Добавление — активен</button>
+        <button id="modeAvoid" class="mode-seg" type="button">− Исключение</button>
+      </div>
+      <div class="toolbar">
+        <div class="view-switch">
+          <button id="viewTree" class="icon-btn active" title="Режим: дерево">⑂</button>
+          <button id="viewList" class="icon-btn" title="Режим: список">☰</button>
+          <button id="viewTiles" class="icon-btn" title="Режим: плитки">▦</button>
+        </div>
+        <span class="toolbar-sep"></span>
+        <button id="expandAll" class="icon-btn" title="Развернуть всё">≫</button>
+        <button id="collapseAll" class="icon-btn" title="Свернуть всё">≪</button>
+        <span class="toolbar-flex"></span>
+        <button id="foundModalBtn" class="icon-btn wide" disabled title="Найденные — в окно">❐ <span id="foundCount"></span></button>
+      </div>
+      <div id="tabsBar" class="tabs-bar"></div>
+      <div id="tagTree"></div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="details">
+        <h3>Детали тега</h3>
+        <p id="tagDesc">Выберите тег, чтобы увидеть описание</p>
+        <p id="tagNote"></p>
+      </div>
+
+      <div class="panel panel-blue" id="selPanel">
+        <div class="panel-title">Выбрано: <span id="selCount" class="pbadge pbadge-blue">0</span></div>
+        <div id="selectedList" class="chip-list">Нет тегов</div>
+        <div class="panel-btns">
+          <button id="copyBtn" class="btn small" disabled>Копировать</button>
+          <button id="selWinBtn" class="btn small ghost" disabled>В окно</button>
+          <button id="clearSelBtn" class="btn small ghost" disabled>Очистить</button>
+        </div>
+      </div>
+
+      <div class="panel panel-red" id="avoidPanel">
+        <div class="panel-title">Исключить (avoid): <span id="avCount" class="pbadge pbadge-red">0</span></div>
+        <div id="avoidList" class="chip-list">Нет тегов</div>
+        <div class="panel-btns">
+          <button id="copyAvoidBtn" class="btn small ghost-red" disabled>Копировать</button>
+          <button id="avWinBtn" class="btn small ghost-red" disabled>В окно</button>
+          <button id="clearAvBtn" class="btn small ghost-red" disabled>Очистить</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+
+
+

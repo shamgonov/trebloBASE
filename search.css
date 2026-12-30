@@ -1,0 +1,21 @@
+﻿.ts-bar { position: fixed; top: 14px; right: 16px; z-index: 900; display: flex; gap: 6px; }
+.ts-bar input { width: 240px; padding: 6px 10px; border: 1px solid #c9c9d4; border-radius: 8px; font: inherit; }
+.ts-bar button { padding: 6px 12px; border: 0; border-radius: 8px; background: #4f6ef7; color: #fff; cursor: pointer; }
+.ts-win { position: fixed; z-index: 1000; width: 540px; max-width: 92vw; background: #fff; border: 1px solid #d5d5e0; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.18); }
+.ts-minimized { opacity: .92; }
+.ts-head { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid #ececf2; cursor: grab; user-select: none; }
+.ts-title { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-btn { border: 0; background: transparent; font-size: 15px; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+.ts-btn:hover { background: #f0f0f6; }
+.ts-body { max-height: 58vh; overflow: auto; padding: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.ts-empty { color: #777; margin: 8px; }
+.ts-chip { display: flex; flex-direction: column; padding: 4px 10px; border: 1px solid #d5d5e0; border-radius: 999px; cursor: pointer; user-select: none; }
+.ts-chip:hover { border-color: #4f6ef7; }
+.ts-chip.ts-sel { background: #4f6ef7; border-color: #4f6ef7; color: #fff; }
+.ts-chip.ts-sel .ts-path { color: #dfe4ff; }
+.ts-path { font-size: 10px; color: #999; }
+.ts-foot { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-top: 1px solid #ececf2; font-size: 12px; color: #555; }
+.ts-tip { position: fixed; z-index: 99999; max-width: 320px; background: #fff; border: 1px solid #d5d5e0; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.15); padding: 8px 10px; font-size: 12px; pointer-events: none; }
+.ts-tip b { display: block; margin-bottom: 2px; }
+.ts-tip-path { color: #999; font-size: 11px; }
+.ts-tip p { margin: 6px 0 0; }
