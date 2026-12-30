@@ -18,10 +18,9 @@
       <p>Полный каталог тегов Treblo: ветки, подветки, темп и BPM</p>
     </div>
 
-    <div class="presets-bar">
-      <input type="checkbox" id="presetsToggle" class="presets-toggle-input">
-      <label for="presetsToggle" class="presets-toggle">Подборки</label>
-      <div class="presets-controls">
+    <div class="presets-wrap">
+      <button id="presetsToggle" class="presets-toggle" type="button">Подборки ▾</button>
+      <div class="presets-bar" id="presetsBar">
         <span class="panel-title">Подборки:</span>
         <select id="presetSelect"></select>
         <button id="presetLoad" class="btn small ghost">Загрузить</button>
@@ -89,7 +88,13 @@
     </aside>
   </div>
 
+  <div id="mobileActionBar" class="mob-actionbar" hidden>
+    <button id="mabSel" class="mab-badge" type="button">Выбрано: <b id="mabSelN">0</b></button>
+    <button id="mabAv" class="mab-badge mab-av" type="button">Исключено: <b id="mabAvN">0</b></button>
+    <button id="mabCopy" class="mab-copy" type="button">Копировать</button>
+  </div>
+
   <script src="descriptions.js"></script>
-<script src="app.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
