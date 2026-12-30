@@ -1,14 +1,4 @@
-# tags.ps1 — конструктор библиотеки тегов Treblo (меню в консоли)
-if ( -eq '11') {
-  $csvFile = Join-Path $PSScriptRoot 'tags_exchange.csv'
-  if (Test-Path $csvFile) {
-    Write-Host "Открываю выгрузку в Excel (или программе по умолчанию)..."
-    Start-Process $csvFile
-  } else {
-    Write-Host "tags_exchange.csv не найден — сначала сделай экспорт (export.bat)" -ForegroundColor Yellow
-  }
-  continue
-}
+﻿# tags.ps1 — конструктор библиотеки тегов Treblo (меню в консоли)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 if (-not $root) { $root = (Get-Location).Path }
