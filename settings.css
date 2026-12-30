@@ -96,6 +96,7 @@
 /* мобильная шестерёнка: внизу, рядом с кнопкой «Панели» */
 @media (max-width: 900px) {
   .stt-gear {
+    position: fixed;   /* приклеена к экрану, не скроллится */
     top: auto; right: auto;
     left: calc(50% + 72px);
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
