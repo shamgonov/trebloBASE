@@ -227,16 +227,19 @@ function updateFoundBtn() {
 
 function applyFilter(raw) { curQ = (raw || '').trim(); render(); }
 
-function activateTab(i) {
+function activateTab(i, btn) {
   const btns = document.querySelectorAll('.tab-btn');
+  btns.forEach(function (b) { b.classList.remove('active'); });
   if (activeTab === i) {
-    btns[i].classList.remove('active');
     activeTab = -1;
     render();
     return;
   }
-  btns.forEach(function (b) { b.classList.remove('active'); });
-  btns[i].classList.add('active');
+  if (btn) { btn.classList.add('active'); }
+  else {
+    const want = (TABS[i] || {}).name;
+    btns.forEach(function (b) { if (b.textContent === want) b.classList.add('active'); });
+  }
   activeTab = i;
   render();
 }
@@ -763,7 +766,7 @@ async function load() {
 
     TABS.forEach(function (tab, i) {
       const b = el('button', 'tab-btn', tab.name);
-      b.onclick = function () { activateTab(i); };
+      b.onclick = function () { activateTab(i, b); };
       $('tabsBar').appendChild(b);
     });
 
