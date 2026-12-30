@@ -1,0 +1,24 @@
+/* Избранные теги (favorites) */
+.fav-panel { margin: 0 0 12px; padding: 10px 12px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; }
+.fav-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.fav-title { font-weight: 700; font-size: 14px; color: #9a6b00; }
+.fav-count { font-weight: 600; }
+.fav-clear { border: 1px solid #c9c9d4; background: #fff; border-radius: 8px; font: inherit; font-size: 12px; padding: 4px 8px; cursor: pointer; color: #8a2a2a; }
+.fav-clear:disabled { opacity: .4; cursor: default; }
+.fav-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fav-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px 5px 12px; border: 1px solid #cdd7f8; border-radius: 999px; background: #fff; font-size: 13px; cursor: pointer; user-select: none; max-width: 100%; }
+.fav-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fav-chip.fav-on { background: #3a5bd9; border-color: #3a5bd9; color: #fff; }
+.fav-chip .chip-x { border: 0; background: transparent; color: inherit; font-size: 14px; cursor: pointer; padding: 0 2px; line-height: 1; }
+.fav-star { border: 0; background: transparent; color: #b9bec9; font-size: 15px; line-height: 1; cursor: pointer; padding: 0 0 0 4px; opacity: .6; vertical-align: middle; }
+.fav-star:hover { opacity: 1; }
+.fav-star.faved { color: #f5b942; opacity: 1; }
+@media (max-width: 900px) { .fav-star { font-size: 17px; padding-left: 6px; } }
+
+/* Тёмная тема (favorites-dark) */
+[data-theme="dark"] .fav-panel { background: #1b2130; border-color: #3a4152; }
+[data-theme="dark"] .fav-clear { background: #232a3a; border-color: #3a4152; color: #e8a0a0; }
+[data-theme="dark"] .fav-chip { background: #232a3a; border-color: #3a4152; color: #e8eaf0; }
+[data-theme="dark"] .fav-chip.fav-on { background: #3a5bd9; border-color: #3a5bd9; color: #fff; }
+[data-theme="dark"] .fav-star { color: #4a5468; }
+[data-theme="dark"] .fav-star.faved { color: #f5b942; }
