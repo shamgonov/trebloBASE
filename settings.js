@@ -119,7 +119,16 @@
     show: isEn ? "Show" : "Показывать",
     reset: isEn ? "Reset settings" : "Сбросить настройки",
     done: isEn ? "Done" : "Готово",
-    resetQ: isEn ? "Reset all settings to defaults?" : "Сбросить все настройки к значениям по умолчанию?"
+    resetQ: isEn ? "Reset all settings to defaults?" : "Сбросить все настройки к значениям по умолчанию?",
+    updLbl: isEn ? "Updates" : "Обновления",
+    updCheck: isEn ? "Check now" : "Проверить сейчас",
+    updGo: isEn ? "Update now" : "Обновить сейчас",
+    updLast: isEn ? "You have the latest version" : "У вас последняя версия",
+    updAvail: isEn ? "Update available: v" : "Доступно обновление: v",
+    updFail: isEn ? "Check failed" : "Не удалось проверить",
+    updChecking: isEn ? "Checking" : "Проверяю",
+    aboutLbl: isEn ? "About" : "О приложении",
+    guideLbl: isEn ? "Quick guide" : "Мини-руководство"
   };
 
   function disp(n) {
@@ -167,6 +176,24 @@
         '<button type="button" class="stt-dn" title="down">↓</button></div>';
     });
     rows += '</div></div>';
+    rows += '<div class="stt-sec"><div class="stt-lbl">' + L.updLbl + '</div>' +
+      '<div class="stt-updrow"><button type="button" id="sttCheckUpd" class="stt-btn">' + L.updCheck + '</button>' +
+      '<span class="stt-status" id="sttUpdStatus"></span></div>' +
+      '<button type="button" id="sttUpdGo" class="stt-btn stt-btn-go" hidden>' + L.updGo + '</button></div>';
+    rows += '<div class="stt-sec"><div class="stt-lbl">' + L.aboutLbl + '</div>' +
+      '<div class="stt-about"><strong>Treblo Tag Explorer</strong> by ПараТел' +
+      '<div class="stt-about-ver" id="sttAppVer"></div>' +
+      '<div class="stt-about-txt">Каталог тегов Treblo: ветки, подвески, темп и BPM. Работает без установки — просто открой страницу.</div>' +
+      '<a class="stt-link" href="https://github.com/shamgonov/trebloBASE" target="_blank" rel="noopener">GitHub: shamgonov/trebloBASE</a></div></div>';
+    rows += '<div class="stt-sec"><div class="stt-lbl stt-tabs-toggle" id="sttGuideToggle" role="button" tabindex="0"><span class="stt-chev" id="sttGuideChev"></span>' + L.guideLbl + '</div>' +
+      '<div id="sttGuide" style="display:none">' +
+      '<details class="stt-gitem"><summary>Поиск тегов</summary><div>Строка поиска над переключателем режима. Вводи слово (рэп, ambient, piano) и жми «Найти».</div></details>' +
+      '<details class="stt-gitem"><summary>Добавление и исключение</summary><div>«+ Добавление» собирает теги в выборку, «− Исключение» вычёркивает их из выдачи.</div></details>' +
+      '<details class="stt-gitem"><summary>Вкладки и категории</summary><div>Выбери вкладку сверху — раскроется её каталог. Порядок и видимость вкладок настраиваются выше, в блоке «Вкладки».</div></details>' +
+      '<details class="stt-gitem"><summary>Избранные теги</summary><div>Жми звёздочку на карточке — тег появится во вкладке «★ Избранные» и в чипах быстрого доступа.</div></details>' +
+      '<details class="stt-gitem"><summary>Подборки</summary><div>Кнопка «Подборки» вверху: сохраняй наборы тегов и переключайся между ними в один клик.</div></details>' +
+      '<details class="stt-gitem"><summary>Копирование</summary><div>Кнопки «Копировать», «В окно» и «Очистить» переносят выборку в промпт для генерации.</div></details>' +
+      '</div></div>';
     rows += '<div class="stt-foot"><button type="button" id="sttReset" class="stt-reset">' + L.reset + '</button>' +
       '<button type="button" id="sttDone" class="stt-done">' + L.done + '</button></div>';
 
@@ -214,6 +241,39 @@
         if (confirm(L.resetQ)) { set(JSON.parse(JSON.stringify(DEFAULTS))); wrap.remove(); applyTheme(); }
         return;
       }
+      if (t.id === "sttCheckUpd") {
+        var stt = document.getElementById("sttUpdStatus");
+        stt.textContent = L.updChecking;
+        stt.dataset.ver = "";
+        document.getElementById("sttUpdGo").hidden = true;
+        fetch("VERSION.json?t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d || d.version === undefined) { stt.textContent = L.updFail; return; }
+            var acc = "0";
+            try { acc = localStorage.getItem("tte-version") || "0"; } catch (er) {}
+            if (parseInt(d.version, 10) > parseInt(acc, 10)) {
+              stt.textContent = L.updAvail + d.version;
+              stt.dataset.ver = String(d.version);
+              document.getElementById("sttUpdGo").hidden = false;
+            } else {
+              stt.textContent = L.updLast + " (v" + d.version + ")";
+            }
+          })
+          .catch(function () { stt.textContent = L.updFail; });
+        return;
+      }
+      if (t.id === "sttUpdGo") {
+        var stt2 = document.getElementById("sttUpdStatus");
+        var uver = stt2 ? (stt2.dataset.ver || "") : "";
+        if (uver) { try { localStorage.setItem("tte-version", uver); } catch (er) {} }
+        var udone = false;
+        var ugo = function () { if (udone) return; udone = true; location.href = location.pathname + "?v=" + Date.now(); };
+        if (window.caches && caches.keys) {
+          caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).then(ugo, ugo);
+        } else { ugo(); }
+        return;
+      }
       var seg = t.closest("[data-lang]");
       if (seg) {
         var l = seg.getAttribute("data-lang");
@@ -237,6 +297,30 @@
       if (t.classList && t.classList.contains("stt-vis")) { reapply(); return; }
     });
     wrap.querySelector("#sttSession").addEventListener("change", reapply);
+    var gTog = document.getElementById("sttGuideToggle");
+    var gEl = document.getElementById("sttGuide");
+    var gCh = document.getElementById("sttGuideChev");
+    if (gTog && gEl && gCh) {
+      var gOpen = false;
+      try { gOpen = localStorage.getItem("tteGuideOpen") === "1"; } catch (er) {}
+      var applyG = function () {
+        gEl.style.display = gOpen ? "" : "none";
+        gCh.textContent = gOpen ? "\u25BE" : "\u25B8";
+      };
+      applyG();
+      gTog.addEventListener("click", function () {
+        gOpen = !gOpen;
+        try { localStorage.setItem("tteGuideOpen", gOpen ? "1" : "0"); } catch (er) {}
+        applyG();
+      });
+    }
+    fetch("VERSION.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var v = document.getElementById("sttAppVer");
+        if (v && d && d.version !== undefined) v.textContent = isEn ? "Version: v" + d.version : "Версия: v" + d.version;
+      })
+      .catch(function () {});
   }
 
   function init() {

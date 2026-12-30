@@ -116,3 +116,21 @@
     z-index: 901;
   }
 }
+/* === PATCH settings-more === */
+.stt-btn {
+  padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(128,128,128,.4);
+  background: transparent; color: inherit; font-size: 14px; cursor: pointer;
+}
+.stt-btn:hover { border-color: var(--y-blue, #4f6ef7); }
+.stt-btn-go { margin-top: 8px; background: var(--y-blue, #4f6ef7); border-color: var(--y-blue, #4f6ef7); color: #fff; }
+.stt-updrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.stt-status { font-size: 13px; opacity: .85; }
+.stt-about { font-size: 14px; line-height: 1.45; }
+.stt-about-ver { font-size: 12px; opacity: .7; margin: 4px 0; }
+.stt-about-txt { margin: 6px 0; opacity: .9; }
+.stt-link { color: var(--y-blue, #4f6ef7); text-decoration: none; font-size: 13px; }
+.stt-link:hover { text-decoration: underline; }
+.stt-gitem { margin: 6px 0; border: 1px solid rgba(128,128,128,.25); border-radius: 8px; padding: 6px 10px; }
+.stt-gitem summary { cursor: pointer; font-size: 14px; }
+.stt-gitem > div { font-size: 13px; opacity: .85; margin-top: 6px; line-height: 1.4; }
+/* === END PATCH === */
