@@ -19,20 +19,22 @@
     </div>
 
     <div class="presets-wrap">
-      <button id="presetsToggle" class="presets-toggle" type="button">Подборки ▾</button>
-      <div class="presets-bar" id="presetsBar">
-        <span class="panel-title">Подборки:</span>
-        <select id="presetSelect"></select>
-        <button id="presetLoad" class="btn small ghost">Загрузить</button>
-        <button id="presetSave" class="btn small ghost">Сохранить текущее</button>
-        <button id="presetDelete" class="btn small ghost">Удалить</button>
-        <span class="presets-sep"></span>
-        <button id="presetExport" class="btn small ghost">Экспорт</button>
-        <button id="presetImport" class="btn small ghost">Импорт</button>
-        <span class="presets-sep"></span>
-        <button id="shareCopyBtn" class="btn small ghost">Поделиться</button>
-        <button id="sharePasteBtn" class="btn small ghost">Вставить</button>
-        <input id="presetFile" type="file" accept=".json,application/json" style="display:none">
+      <button id="presetsToggle" class="presets-toggle" type="button">Подборки <span class="presets-caret">▾</span></button>
+      <div class="presets-menu">
+        <div class="presets-bar">
+          <span class="panel-title">Подборки:</span>
+          <select id="presetSelect"></select>
+          <button id="presetLoad" class="btn small ghost">Загрузить</button>
+          <button id="presetSave" class="btn small ghost">Сохранить текущее</button>
+          <button id="presetDelete" class="btn small ghost">Удалить</button>
+          <span class="presets-sep"></span>
+          <button id="presetExport" class="btn small ghost">Экспорт</button>
+          <button id="presetImport" class="btn small ghost">Импорт</button>
+          <span class="presets-sep"></span>
+          <button id="shareCopyBtn" class="btn small ghost">Поделиться</button>
+          <button id="sharePasteBtn" class="btn small ghost">Вставить</button>
+          <input id="presetFile" type="file" accept=".json,application/json" style="display:none">
+        </div>
       </div>
     </div>
   </header>
@@ -88,11 +90,13 @@
     </aside>
   </div>
 
-  <div id="mobileActionBar" class="mob-actionbar" hidden>
-    <button id="mabSel" class="mab-badge" type="button">Выбрано: <b id="mabSelN">0</b></button>
-    <button id="mabAv" class="mab-badge mab-av" type="button">Исключено: <b id="mabAvN">0</b></button>
-    <button id="mabCopy" class="mab-copy" type="button">Копировать</button>
+  <div id="actionBar" class="action-bar" hidden>
+    <button id="barSel" class="ab-chip ab-blue" type="button">Выбрано: <b id="barSelCount">0</b></button>
+    <button id="barAv" class="ab-chip ab-red" type="button">Исключено: <b id="barAvCount">0</b></button>
+    <button id="barCopy" class="btn small ab-copy" type="button">Копировать</button>
   </div>
+
+  <button id="backToTree" class="fab-return" hidden>↑ Каталог</button>
 
   <script src="descriptions.js"></script>
   <script src="app.js"></script>

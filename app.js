@@ -194,6 +194,7 @@ function renderTiles(tree) {
 
 /* ---------- Общий рендер ---------- */
 function render() {
+  if (window.__trebloHideTip) window.__trebloHideTip();
   const tree = $('tagTree');
   tree.textContent = '';
   lastMatches = [];
@@ -337,16 +338,7 @@ function refreshPanel() {
     $('tagDesc').textContent = 'Выберите тег, чтобы увидеть описание';
     $('tagNote').textContent = '';
   }
-  const mab = $('mobileActionBar');
-  if (mab) {
-    const any = selected.length || avoid.length;
-    mab.hidden = !any;
-    $('mabSelN').textContent = String(selected.length);
-    $('mabAvN').textContent = String(avoid.length);
-    $('mabSel').disabled = selected.length === 0;
-    $('mabAv').disabled = avoid.length === 0;
-    $('mabCopy').disabled = !any;
-  }
+  refreshActionBar();
 }
 
 /* ---------- Переключатель режима ---------- */
@@ -360,20 +352,6 @@ function setMode(av) {
   $('modeAvoid').classList.toggle('mode-on-av', av);
   $('modeAvoid').textContent = av ? '− Исключение — активен' : '− Исключение';
 }
-
-/* ---------- Мобильное меню подборок ---------- */
-(function () {
-  const pt = $('presetsToggle'), pb = $('presetsBar');
-  if (!pt || !pb) return;
-  function setOpen(on) {
-    pb.classList.toggle('open', on);
-    pt.textContent = on ? 'Подборки ▴' : 'Подборки ▾';
-  }
-  pt.addEventListener('click', function () { setOpen(!pb.classList.contains('open')); });
-  pb.addEventListener('click', function (e) {
-    if (e.target.closest('.btn')) setOpen(false);
-  });
-})();
 
 /* ---------- Избранные подборки ---------- */
 function readPresets() {
@@ -672,20 +650,6 @@ $('foundModalBtn').onclick = function () {
   else alert('Модалка не загрузилась — Ctrl+F5.');
 };
 
-/* ---------- Липкая нижняя панель (мобильная) ---------- */
-if ($('mabSel')) {
-  $('mabSel').onclick = function () {
-    if (window.TrebloModal) window.TrebloModal.showSelected();
-  };
-  $('mabAv').onclick = function () {
-    if (window.TrebloModal) window.TrebloModal.showAvoid();
-  };
-  $('mabCopy').onclick = function () {
-    if (!selected.length && !avoid.length) return;
-    copyToClipboard(buildShare(), $('mabCopy'));
-  };
-}
-
 /* ---------- Тулбар: иконки и режимы просмотра ---------- */
 $('viewTree').onclick = function () { setView('tree'); };
 $('viewList').onclick = function () { setView('list'); };
@@ -704,6 +668,68 @@ $('collapseAll').onclick = function () {
 document.addEventListener('input', function (e) {
   if (e.target && e.target.id === 'tsSearch') applyFilter(e.target.value);
 });
+
+/* ---------- Нижняя панель действий (мобильная) ---------- */
+function refreshActionBar() {
+  const bar = $('actionBar');
+  if (!bar) return;
+  $('barSelCount').textContent = String(selected.length);
+  $('barAvCount').textContent = String(avoid.length);
+  bar.hidden = selected.length + avoid.length === 0;
+}
+if ($('barSel')) $('barSel').onclick = function () {
+  if (window.TrebloModal) window.TrebloModal.showSelected();
+  else alert('Модалка не загрузилась — Ctrl+F5.');
+};
+if ($('barAv')) $('barAv').onclick = function () {
+  if (window.TrebloModal) window.TrebloModal.showAvoid();
+  else alert('Модалка не загрузилась — Ctrl+F5.');
+};
+if ($('barCopy')) $('barCopy').onclick = function () { copyToClipboard(buildShare(), this); };
+
+/* ---------- Мобильное меню подборок ---------- */
+(function () {
+  const wrap = document.querySelector('.presets-wrap');
+  const tg = document.getElementById('presetsToggle');
+  if (!wrap || !tg) return;
+  const caret = tg.querySelector('.presets-caret');
+  const closeMenu = function () {
+    wrap.classList.remove('open');
+    if (caret) caret.textContent = '▾';
+  };
+  tg.addEventListener('click', function () {
+    const open = wrap.classList.toggle('open');
+    if (caret) caret.textContent = open ? '▴' : '▾';
+  });
+  wrap.querySelectorAll('.presets-menu .btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (window.matchMedia('(max-width: 900px)').matches) closeMenu();
+    });
+  });
+})();
+
+/* ---------- Быстрый возврат к каталогу (мобильная версия) ---------- */
+(function () {
+  const btn = document.getElementById('backToTree');
+  const tp = document.getElementById('treePanel');
+  if (!btn || !tp) return;
+  let lastY = 0;
+  /* запоминаем позицию каталога, когда пользователь что-то там нажимает */
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('#treePanel')) return;
+    if (e.target.closest('.ts-bar')) return;
+    lastY = window.scrollY;
+  }, true);
+  function sync() {
+    btn.hidden = tp.getBoundingClientRect().bottom < 80;
+  }
+  window.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  btn.addEventListener('click', function () {
+    window.scrollTo({ top: lastY || Math.max(0, tp.offsetTop - 8), behavior: 'smooth' });
+  });
+  sync();
+})();
 
 load();
 
@@ -729,24 +755,27 @@ async function load() {
     applyExternal(JSON.parse(localStorage.getItem(STORE) || '[]'));
     setView(viewMode);
     refreshPresetsSelect();
+    refreshActionBar();
   } catch (e) {
     console.error(e);
     $('tagDesc').textContent = 'Ошибка загрузки data.json: ' + e.message;
   }
 }
 
-/* ---------- Подсказка: наведение на мыши, тап на тач-экране ---------- */
+/* ---------- Подсказка при наведении на тег (и тап на сенсорных экранах) ---------- */
 (function () {
   const tip = document.createElement('div');
   tip.className = 'tag-tooltip';
   tip.hidden = true;
   document.body.appendChild(tip);
-  const isTouch = window.matchMedia && window.matchMedia('(hover: none)').matches;
+
+  const touch = window.matchMedia('(hover: none)').matches;
   let pinned = null;
 
   function hide() { tip.hidden = true; pinned = null; }
+  window.__trebloHideTip = hide;
 
-  function show(elx) {
+  function showAt(elx) {
     const desc = window.TAG_DESCRIPTIONS && TAG_DESCRIPTIONS[elx.getAttribute('data-tag')];
     if (!desc) { hide(); return; }
     tip.textContent = desc;
@@ -757,26 +786,25 @@ async function load() {
     tip.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.innerWidth - tip.offsetWidth - 8)) + 'px';
   }
 
-  if (isTouch) {
+  if (!touch) {
+    document.addEventListener('mouseover', function (e) {
+      if (e.target.closest('.chip-x')) { hide(); return; }
+      const elx = e.target.closest('[data-tag]');
+      if (!elx) { return; }
+      showAt(elx);
+    });
+    document.addEventListener('mouseout', function (e) {
+      if (e.target.closest('[data-tag]')) hide();
+    });
+    window.addEventListener('scroll', hide, true);
+  } else {
     document.addEventListener('click', function (e) {
       if (e.target.closest('.chip-x')) { hide(); return; }
       const elx = e.target.closest('[data-tag]');
       if (!elx) { hide(); return; }
       if (pinned === elx) { hide(); return; }
       pinned = elx;
-      show(elx);
+      showAt(elx);
     });
-    window.addEventListener('scroll', hide, true);
-  } else {
-    document.addEventListener('mouseover', function (e) {
-      if (e.target.closest('.chip-x')) { hide(); return; }
-      const elx = e.target.closest('[data-tag]');
-      if (!elx) { return; }
-      show(elx);
-    });
-    document.addEventListener('mouseout', function (e) {
-      if (e.target.closest('[data-tag]')) hide();
-    });
-    window.addEventListener('scroll', hide, true);
   }
 })();

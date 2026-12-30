@@ -20,18 +20,29 @@
 .ts-tip-path { color: #999; font-size: 11px; }
 .ts-tip p { margin: 6px 0 0; }
 
-/* ---------- МОБИЛЬНЫЙ АДАПТИВ ---------- */
-@media (max-width: 900px) {
-  .ts-bar { margin: -4px -4px 8px; padding: 4px 4px 8px; gap: 6px; }
-  .ts-bar input { flex: 1; width: auto; min-width: 0; font-size: 16px; padding: 10px 12px; }
-  .ts-bar button { padding: 10px 16px; font-size: 14px; white-space: nowrap; }
+/* treblo-search-in-panel */
+#treePanel .ts-bar { position: static; inset: auto; margin: 0 0 10px; }
 
-  .ts-win { left: 8px !important; right: 8px; top: 12px !important; width: auto; max-width: none; }
-  .ts-head { padding: 10px 12px; touch-action: none; }
-  .ts-btn { font-size: 18px; padding: 8px 10px; }
-  .ts-body { max-height: 70vh; padding: 10px; }
+/* ---------- Мобильный адаптив поиска ---------- */
+@media (max-width: 900px) {
+  /* строка поиска липнет к верху экрана при прокрутке каталога */
+  #treePanel .ts-bar {
+    position: sticky; top: 0; z-index: 20;
+    background: #fff; padding: 6px 0 4px; margin: 0 0 10px;
+  }
+  .ts-bar input { width: auto; flex: 1; font-size: 16px; padding: 10px 12px; }
+  .ts-bar button { padding: 10px 16px; }
+
+  /* окна поиска почти во всю ширину */
+  .ts-win { width: calc(100vw - 20px); max-width: none; max-height: 70vh; }
+  .ts-body { max-height: 62vh; }
+
+  /* крупные чипы и кнопки */
   .ts-chip { padding: 8px 12px; font-size: 14px; }
-  .ts-foot { padding: 9px 12px calc(9px + env(safe-area-inset-bottom)); font-size: 13px; }
-  .ts-foot .ts-copy { padding: 8px 12px; font-size: 13px; }
+  .ts-path { font-size: 11px; }
+  .ts-head { padding: 10px; touch-action: none; }
+  .ts-btn { min-width: 36px; height: 36px; }
+
+  /* тултип в пределах экрана */
   .ts-tip { max-width: calc(100vw - 24px); }
 }
